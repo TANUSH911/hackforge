@@ -1,7 +1,7 @@
 # Render blueprint for the backend (free plan). Disk is wiped on restart: the DB reseeds on start.
 services:
   - type: web
-    name: hackforge-backend
+    name: traceback-backend
     runtime: python
     plan: free
     rootDir: backend
