@@ -33,6 +33,8 @@ export const api = USE_MOCK ? mock : {
 
   feed: f => req('/feed' + qs(f)),
 
+  // Exact bytes, no resize, so the pre-seeded AI answer for this photo still matches.
+  demoPhoto: async () => new File([await (await req('/demo/phone.png', { raw: true })).blob()], 'demo-phone.png', { type: 'image/png' }),
   extract: form => req('/found/extract', { form }),
   logFound: form => req('/found', { form }),
   found: f => req('/found' + qs(f)),

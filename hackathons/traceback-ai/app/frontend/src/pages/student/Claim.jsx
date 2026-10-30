@@ -7,6 +7,7 @@ import { Async, CatIcon, Field, Notice, PageHead } from '../../components/ui.jsx
 
 const BLOCKED = {
   flagged: ['red', 'flag', 'Your account is on hold', 'Several of your claims were rejected, so new claims are paused. Please meet the campus admin at the Admin Block with your college ID.'],
+  finder: ['amber', 'alert', 'You reported finding this item', 'The person who found an item cannot claim it.'],
   attempts: ['red', 'lock', `No attempts left for this item`, `You have used all ${MAX_ATTEMPTS} attempts. If it really is yours, visit the ${DESK} with proof.`],
   pending: ['amber', 'clock', 'Your claim is under review', "A guard will check it soon. You'll get a notification."],
   unavailable: ['amber', 'alert', 'This item is no longer available', 'It may have been returned to its owner.'],

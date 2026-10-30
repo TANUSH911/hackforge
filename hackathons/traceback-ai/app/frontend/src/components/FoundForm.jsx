@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react'
-import { api } from '../api.js'
-import { CAT_LABEL, CATEGORIES, LOCATIONS } from '../constants.js'
+import { api, DEMO_MODE } from '../api.js'
+import { CAT_LABEL, CATEGORIES, DEMO_PHONE, LOCATIONS } from '../constants.js'
 import { AI_SOURCE, resizeImage } from '../lib.js'
 import { Icon } from './icons.jsx'
 import { Field, Notice } from './ui.jsx'
@@ -27,6 +27,15 @@ export default function FoundForm({ t, idCard = false, student = false, onSaved 
       const small = await resizeImage(file)
       setPhoto(small); setPreview(URL.createObjectURL(small))
       if (!idCard) autofill(small)
+    } catch (e) { setError(e.message) }
+  }
+  async function useDemoPhoto() {
+    setError(null)
+    try {
+      const file = await api.demoPhoto()
+      setPhoto(file); setPreview(URL.createObjectURL(file))
+      setF(p => ({ ...p, ...DEMO_PHONE }))
+      autofill(file)
     } catch (e) { setError(e.message) }
   }
   async function extract(file, mode) {
@@ -89,6 +98,8 @@ export default function FoundForm({ t, idCard = false, student = false, onSaved 
           </button>
         )}
       </div>
+
+      {DEMO_MODE && !idCard && !student && !preview && <button type="button" className="btn btn-ghost w-full" onClick={useDemoPhoto}><Icon name="sparkle" size={18} />Use demo photo and details</button>}
 
       {/* 2. What is it */}
       <div className="card p-4 sm:p-5 space-y-5">

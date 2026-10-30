@@ -37,3 +37,6 @@ export const USER_KEY = 'tb_user'
 
 // Seeded demo QR sticker (Ananya's calculator). Backend seed must use the same token.
 export const DEMO_QR_TOKEN = 'c7Qm2xVb9TzR'
+
+// Demo step 1 details. Backend seed pre-caches AI questions for exactly this hidden text.
+export const DEMO_PHONE = { hidden_details: 'BTS wallpaper, cracked bottom-left', serial: '356938035643809' }

@@ -303,6 +303,9 @@ const endpoints = {
   },
 
   // Found items
+  async demoPhoto() {
+    return new File(['<svg xmlns="http://www.w3.org/2000/svg" width="300" height="300"><rect width="300" height="300" fill="#e2e8f0"/><rect x="100" y="40" width="100" height="220" rx="14" fill="#0f172a"/><text x="150" y="285" font-size="16" text-anchor="middle">demo image</text></svg>'], 'demo-phone.svg', { type: 'image/svg+xml' })
+  },
   async extract(form) {
     me()
     const photo = form.get('photo')
@@ -332,16 +335,8 @@ const endpoints = {
     db.found.push(f)
     event(f.id, u.id, 'logged', `${u.role === 'student' ? 'Reported by a student' : 'Logged at desk'} · ${f.location}`)
     let owner_notified = false, matches_notified = 0
-    const owner = isId && f.usn && db.users.find(x => x.usn === f.usn)
-    if (owner) {
-      // ID cards go straight to the owner: an approved claim with a handover code, no questions.
-      const c = { id: nextId(), item_id: f.id, user_id: owner.id, description: 'ID card routed by USN', answers: [], vault_item_id: null, score: null, per_question: [], summary: 'Matched by USN on the card', ai_source: null, serial_match: null, status: 'approved', handover_code: code6(), decided_by: u.id, decided_at: nowIso(), created_at: nowIso() }
-      db.claims.push(c)
-      if (f.status === 'at_desk') f.status = 'reserved'
-      event(f.id, u.id, 'claim_approved', `ID card routed to ${owner.name} by USN`)
-      notify(owner.id, `Your college ID card was found at ${f.location}. Collect it from the ${DESK} with code ${c.handover_code}.`, '/claims')
-      owner_notified = true
-    } else if (!isId) matches_notified = matchFound(f)
+    if (isId) owner_notified = routeIdCard(f, u)
+    else matches_notified = matchFound(f)
     persist()
     return { ...(isStaff(u) ? { ...full(f), questions: f.questions } : { ...teaser(f), status: f.status }), matches_notified, owner_notified }
   },
@@ -354,7 +349,7 @@ const endpoints = {
   async foundItem(id) {
     const u = me()
     const f = item(id)
-    if (!isStaff(u)) { if (f.status !== 'at_desk') throw err(404, 'Item not found.'); return teaser(f) }
+    if (!isStaff(u)) { if (f.status !== 'at_desk' || f.is_id_card) throw err(404, 'Item not found.'); return teaser(f) }
     return {
       ...full(f), questions: f.questions,
       claims: db.claims.filter(c => c.item_id === f.id).map(c => ({ id: c.id, status: c.status, score: c.score, claimant: { id: c.user_id, name: user(c.user_id).name, usn: user(c.user_id).usn }, created_at: c.created_at })),
@@ -369,7 +364,9 @@ const endpoints = {
     event(f.id, u.id, 'dropoff_confirmed', `Received at the desk by ${u.name}`)
     if (f.finder_id) notify(f.finder_id, `Thanks! The ${label(f.category).toLowerCase()} you found is now at the ${DESK}.`, '/home')
     db.matches.filter(m => m.found_id === f.id).forEach(m => { const l = db.lost.find(x => x.id === m.lost_id); if (l?.status === 'open') notify(l.user_id, alertText(f), '/home') })
-    matchFound(f); persist()
+    if (f.is_id_card) routeIdCard(f, u)
+    else matchFound(f)
+    persist()
     return full(f)
   },
   async dispose(id, action) {
@@ -390,6 +387,7 @@ const endpoints = {
     const used = claimAttempts(u, f)
     let blocked_reason = null
     if (u.flagged) blocked_reason = 'flagged'
+    else if (f.finder_id === u.id) blocked_reason = 'finder'
     else if (f.status !== 'at_desk') blocked_reason = 'unavailable'
     else if (used.some(c => c.status === 'pending')) blocked_reason = 'pending'
     else if (used.length >= MAX_ATTEMPTS) blocked_reason = 'attempts'
@@ -399,6 +397,7 @@ const endpoints = {
     const u = me(['student'])
     if (u.flagged) throw err(403, `Your account is on hold after ${FLAG_AFTER_REJECTIONS} rejected claims. Please meet the campus admin with your college ID.`)
     const f = item(item_id)
+    if (f.finder_id === u.id) throw err(403, 'You reported finding this item, so you cannot claim it.')
     if (f.status !== 'at_desk' || f.is_id_card) throw err(409, 'This item is not available to claim right now.')
     const used = claimAttempts(u, f)
     if (used.some(c => c.status === 'pending')) throw err(409, 'You already have a claim under review for this item.')
@@ -702,4 +701,16 @@ const endpoints = {
 // Every call: fake network delay, then re-read state from localStorage so several tabs share one mock DB.
 // Endpoints run synchronously after the reload (except the photo read), so tabs don't overwrite each other.
 const DELAY = { extract: 1400, logFound: 600, submitClaim: 900, approve: 600, reject: 600, handover: 600, reportLost: 600, addVault: 600, qrMessage: 500, qrDropping: 500, notifications: 150, readNotifications: 100, me: 100, logout: 100, photo: 100, thread: 200, reply: 300 }
+// ID cards go straight to the owner once the card is at the desk: an approved claim with a handover code, no questions.
+function routeIdCard(f, u) {
+  const owner = f.status === 'at_desk' && f.usn && db.users.find(x => x.usn === f.usn)
+  if (!owner) return false
+  const c = { id: nextId(), item_id: f.id, user_id: owner.id, description: 'ID card routed by USN', answers: [], vault_item_id: null, score: null, per_question: [], summary: 'Matched by USN on the card', ai_source: null, serial_match: null, status: 'approved', handover_code: code6(), decided_by: u.id, decided_at: nowIso(), created_at: nowIso() }
+  db.claims.push(c)
+  f.status = 'reserved'
+  event(f.id, u.id, 'claim_approved', `ID card routed to ${owner.name} by USN`)
+  notify(owner.id, `Your college ID card was found at ${f.location}. Collect it from the ${DESK} with code ${c.handover_code}.`, '/claims')
+  return true
+}
+
 export const mock = Object.fromEntries(Object.entries(endpoints).map(([name, fn]) => [name, async (...args) => { await wait(DELAY[name] ?? 350); db = load(); return fn(...args) }]))
