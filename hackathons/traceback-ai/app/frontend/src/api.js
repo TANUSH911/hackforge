@@ -1,8 +1,8 @@
 import { mock } from './mock.js'
 import { TOKEN_KEY, USER_KEY } from './constants.js'
 
-// Mock mode: the whole app runs on an in-browser fake backend. Turn off with VITE_USE_MOCK=false.
-export const USE_MOCK = (import.meta.env.VITE_USE_MOCK ?? 'true') !== 'false'
+// Mock mode: the whole app runs on an in-browser fake backend, with no server. Turn on with VITE_USE_MOCK=true.
+export const USE_MOCK = import.meta.env.VITE_USE_MOCK === 'true'
 // Demo mode: one-click demo logins + "Demo data" badge. Turn off with VITE_DEMO_MODE=false once real data is loaded.
 export const DEMO_MODE = USE_MOCK || (import.meta.env.VITE_DEMO_MODE ?? 'true') !== 'false'
 const BASE = (import.meta.env.VITE_API_URL || 'http://localhost:8000') + '/api'

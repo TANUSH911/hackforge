@@ -22,6 +22,12 @@ Single source of truth: the backend implements this and the frontend calls it. `
 **Added files**
 - `app/backend/constants.py`, `security.py`, `prompts.py`, `db/demo_images.py`, `db/check_seed.py`.
 
+**Backend build**
+- `GEMINI_MODEL` default changed from `gemini-2.5-flash` (plan §0) to `gemini-3.5-flash-lite`: since 18 Sep 2026 Google limits 2.5 models to users who already used them and tells new projects to use 3.5 Flash-Lite or 3.8 Flash. Both are on the free tier.
+- `app/backend/.env` is now loaded automatically.
+- `POST /found` for a student returns the real `matches_notified` count, as the mock does; the report-found screen shows it.
+- `POST /q/{token}/dropping` also returns 429 after 5 per hour per IP, counted separately from messages.
+
 **Seed differs from the mock on purpose** (ids, ages, tokens and statuses are identical)
 - Seeded AI results have `ai_source: "cache"`, because the backend never sends `mock`.
 - The returned ID card (item 114) has `score: null`, as this contract says for ID cards.
@@ -33,7 +39,7 @@ Single source of truth: the backend implements this and the frontend calls it. `
 | Name | Used by | Default | Meaning |
 |---|---|---|---|
 | `GEMINI_API_KEY` | backend | none | Optional. Without it: pre-seeded answers, then fallbacks |
-| `GEMINI_MODEL` | backend | `gemini-2.5-flash` | Gemini model name |
+| `GEMINI_MODEL` | backend | `gemini-3.5-flash-lite` | Gemini model name |
 | `DB_PATH` | backend | `app/backend/db/app.db` | SQLite file path. Its folder must exist |
 | `RESEED` | backend | unset | `1` = drop and reseed on every start (set on Render) |
 | `CORS_ORIGINS` | backend | `*` | Comma-separated allowed origins |
@@ -41,7 +47,7 @@ Single source of truth: the backend implements this and the frontend calls it. `
 | `VITE_USE_MOCK` | frontend | `true` | Anything but `false` = in-browser mock backend. **Set `false` to use the real API** |
 | `VITE_DEMO_MODE` | frontend | `true` | `false` hides the demo logins and the "Demo data" badge. Mock mode always shows them |
 
-The backend reads real environment variables. Nothing loads `.env` automatically (see `app/backend/.env.example`).
+`main.py` reads `app/backend/.env` if it exists, so creating that file is enough (see `app/backend/.env.example`). Real environment variables win over the file.
 
 ## Conventions
 
@@ -126,7 +132,7 @@ The backend reads real environment variables. Nothing loads `.env` automatically
 - ID card with a USN that belongs to a user, **once the card is `at_desk`** (immediately for staff; at `confirm-dropoff` for a student's report, because the card isn't at the desk yet): create an **approved** claim for that user with a handover code (no questions, `score: null`), set item `reserved`, notify them: `Your college ID card was found at {location}. Collect it from the Main Gate security desk with code {code}.` (link `/claims`).
 - Event `logged` with note `Logged at desk · {location}` (staff) or `Reported by a student · {location}`.
 - Response, staff: `FoundFull + { "questions": Question[], "matches_notified": 1, "owner_notified": false }`
-- Response, student: `Teaser + { "status": "awaiting_dropoff", "matches_notified": 0, "owner_notified": false }`
+- Response, student: `Teaser + { "status": "awaiting_dropoff", "matches_notified": 1, "owner_notified": false }`
 - 400: unknown category / location not in LOCATIONS / hidden details too short / bad USN format.
 
 **`GET /found?status=&q=`** — staff. `q` searches title, colour, brand, hidden_details, location, usn, category label (case-insensitive). Newest first → `FoundFull[]`. Runs the expiry sweep.
@@ -229,7 +235,7 @@ Server then: scores (AI `score`, claim text passed as quoted data), computes `se
 | `DELETE /vault/{id}` | student (own) | | `{ "ok": true }` |
 | `GET /q/{token}` | public | | `{ "category": "calculator" }` — **no owner name, no item name**. 404 `This sticker isn't registered.` |
 | `POST /q/{token}/message` | public | `{ "body": "Found your calculator in the library", "secret": "optional, to continue a thread" }` | `{ "secret": "12-char thread secret" }`. New thread if no `secret`; 404 bad secret; 400 body not 2–1000 chars; **429** after 5 finder messages per hour (per IP via `X-Forwarded-For` on the server; mock counts per sticker). Notifies owner `New message about your {vault name}: "..."` (link `/messages/{thread_id}`) |
-| `POST /q/{token}/dropping` | public | `{}` | `{ "ok": true }`; notifies owner `Someone found your {name} and is dropping it at the Main Gate security desk.` (link `/vault`) |
+| `POST /q/{token}/dropping` | public | `{}` | `{ "ok": true }`; notifies owner `Someone found your {name} and is dropping it at the Main Gate security desk.` (link `/vault`). **429** after 5 per hour per IP |
 | `GET /q/{token}/t/{secret}` | public | | `{ "category": "calculator", "messages": Message[] }` |
 
 `Message = { "id", "from_owner": false, "body", "created_at" }`

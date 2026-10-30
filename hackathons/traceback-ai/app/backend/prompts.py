@@ -13,7 +13,7 @@ Call it like this (ask_json returns source "cache" or "gemini", or (None, None) 
     out, source = ai.ask_json(con, "questions", prompts.QUESTIONS_PROMPT, prompts.valid_questions,
                               texts=prompts.questions_texts(hidden_details))
 """
-import json
+import json, math
 
 from constants import CATEGORIES
 
@@ -31,6 +31,11 @@ def _quote(value):
 
 def _is_text(value):
     return isinstance(value, str) and value.strip() != ""
+
+
+def _is_number(value):
+    # json.loads accepts NaN and Infinity, and bool is a kind of int; none of them can be a score.
+    return isinstance(value, (int, float)) and not isinstance(value, bool) and math.isfinite(value)
 
 
 # ---------- extract: found photo -> form fields (images=[photo]) ----------
@@ -97,7 +102,7 @@ def score_texts(found, questions, description, answers):
 def valid_score(d, question_count):
     """Use as: valid=lambda d: prompts.valid_score(d, len(questions)). The backend still clamps score to 0-100."""
     per_question = d.get("per_question")
-    return (isinstance(d.get("score"), (int, float)) and _is_text(d.get("summary"))
+    return (_is_number(d.get("score")) and _is_text(d.get("summary"))
             and isinstance(per_question, list) and len(per_question) == question_count
             and all(isinstance(p, dict) and p.get("verdict") in VERDICTS and isinstance(p.get("note"), str)
                     for p in per_question))
@@ -134,7 +139,7 @@ def valid_match(d, candidate_count):
     matches = d.get("matches")
     return isinstance(matches, list) and all(
         isinstance(m, dict) and isinstance(m.get("id"), int) and 1 <= m["id"] <= candidate_count
-        and isinstance(m.get("score"), (int, float)) and isinstance(m.get("reason"), str) for m in matches)
+        and _is_number(m.get("score")) and isinstance(m.get("reason"), str) for m in matches)
 
 
 # ---------- compare: vault photo vs found photo (images=[vault_photo, found_photo], in that order) ----------

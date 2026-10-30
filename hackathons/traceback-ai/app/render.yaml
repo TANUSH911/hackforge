@@ -4,7 +4,7 @@ services:
     name: traceback-backend
     runtime: python
     plan: free
-    rootDir: backend
+    rootDir: hackathons/traceback-ai/app/backend  # relative to the repo root
     buildCommand: pip install -r requirements.txt
     startCommand: uvicorn main:app --host 0.0.0.0 --port $PORT
     healthCheckPath: /health
@@ -13,3 +13,5 @@ services:
         sync: false
       - key: RESEED
         value: "1"
+      - key: PYTHON_VERSION  # the version the tests ran on
+        value: "3.14.2"

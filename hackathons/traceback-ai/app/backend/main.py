@@ -1,90 +1,71 @@
-"""API server. Run: .venv/bin/uvicorn main:app --port 8000   (see ../README.md)
-Replace the `items` example with your endpoints from brief/contract.md."""
-import os, sqlite3, sys
-from datetime import datetime, timezone
+"""API server. Run: .venv/bin/uvicorn main:app --port 8000   (see README.md)
+This file only wires things up: .env, CORS, seed on start, error shapes, routers."""
+import os
 from pathlib import Path
 
-from fastapi import FastAPI, HTTPException
-from fastapi.middleware.cors import CORSMiddleware
-from pydantic import BaseModel, Field
-
-import ai
-
 HERE = Path(__file__).parent
-sys.path.insert(0, str(HERE / "db"))
-import seed  # noqa: E402
+
+
+def load_env_file(path):
+    """Read KEY=value lines into the environment. Real environment variables win."""
+    if not path.exists():
+        return
+    for line in path.read_text().splitlines():
+        line = line.strip()
+        if line and not line.startswith("#") and "=" in line:
+            key, value = line.split("=", 1)
+            os.environ.setdefault(key.strip(), value.strip().strip("'\""))
+
+
+# Must run before the imports below: seed.py reads DB_PATH as soon as it is imported.
+load_env_file(HERE / ".env")
+
+from fastapi import FastAPI, Request  # noqa: E402
+from fastapi.exceptions import RequestValidationError  # noqa: E402
+from fastapi.middleware.cors import CORSMiddleware  # noqa: E402
+from fastapi.responses import JSONResponse  # noqa: E402
+
+from core import seed  # noqa: E402
+from routes import admin, auth, claims, found, lost, messages, notifications, photos, vault_qr  # noqa: E402
 
 if not seed.DB.exists() or os.environ.get("RESEED") == "1":
     seed.main()
 
-app = FastAPI(title="HackForge app")
+app = FastAPI(title="TraceBackAI")
 app.add_middleware(CORSMiddleware, allow_origins=os.environ.get("CORS_ORIGINS", "*").split(","),
                    allow_methods=["*"], allow_headers=["*"])
-api = FastAPI()  # mounted at /api
-
-
-def db():
-    con = sqlite3.connect(seed.DB)
-    con.row_factory = sqlite3.Row
-    return con
-
-
-def now():
-    return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+api = FastAPI(title="TraceBackAI API")  # mounted at /api
 
 
 @app.get("/health")
 @api.get("/health")
 def health():
-    return {"ok": True, "ai": "on" if os.environ.get("GEMINI_API_KEY") else "demo-cache only"}
+    return {"ok": True}
 
 
-class ItemIn(BaseModel):
-    title: str = Field(min_length=1, max_length=120)
-    body: str = Field(default="", max_length=2000)
+@api.exception_handler(RequestValidationError)
+def invalid_request(_request: Request, error: RequestValidationError):
+    """FastAPI's default is a 422 with a list, but the UI shows `detail` as text and the contract says 400."""
+    first = error.errors()[0]
+    if first["type"] == "json_invalid":
+        return JSONResponse({"detail": "The request body isn't valid JSON."}, status_code=400)
+    field = str(first["loc"][-1]).replace("_", " ")
+    return JSONResponse({"detail": f"Please check {field}: {first['msg']}."}, status_code=400)
 
 
-@api.get("/items")
-def list_items():
-    with db() as con:
-        return [dict(r) for r in con.execute("SELECT * FROM items ORDER BY id DESC")]
+@api.exception_handler(OverflowError)
+def number_too_big(_request: Request, _error: OverflowError):
+    # SQLite integers stop at 2^63, so an id above that can't match any row.
+    return JSONResponse({"detail": "Not found."}, status_code=404)
 
 
-@api.get("/items/{item_id}")
-def get_item(item_id: int):
-    with db() as con:
-        r = con.execute("SELECT * FROM items WHERE id=?", (item_id,)).fetchone()
-    if not r:
-        raise HTTPException(404, "Item not found")
-    return dict(r)
+@api.exception_handler(Exception)
+def unexpected_error(_request: Request, _error: Exception):
+    # The server log still gets the traceback; the client must never see it.
+    return JSONResponse({"detail": "Something went wrong on our side. Please try again."}, status_code=500)
 
 
-@api.post("/items", status_code=201)
-def create_item(item: ItemIn):
-    with db() as con:
-        cur = con.execute("INSERT INTO items (title, body, created_at) VALUES (?,?,?)",
-                          (item.title, item.body, now()))
-        new_id = cur.lastrowid
-    return get_item(new_id)
-
-
-LABEL_PROMPT = 'Label this item. Reply JSON only: {"label": one or two words, "reason": max 80 chars}.'
-
-
-@api.post("/items/{item_id}/label")
-def label_item(item_id: int):
-    """Example AI endpoint: cache -> Gemini -> honest fallback."""
-    item = get_item(item_id)
-    with db() as con:
-        out, source = ai.ask_json(
-            con, "label", LABEL_PROMPT,
-            valid=lambda d: isinstance(d.get("label"), str) and isinstance(d.get("reason"), str),
-            texts=[f"{item['title']}\n{item['body']}"])
-        if not out:
-            return {"label": None, "reason": "Couldn't check automatically. Pick a label manually.",
-                    "ai_source": "unavailable"}
-        con.execute("UPDATE items SET label=? WHERE id=?", (out["label"][:40], item_id))
-    return {**out, "ai_source": source}
-
+for module in (auth, found, claims, lost, vault_qr, messages, notifications, photos, admin):
+    api.include_router(module.router)
 
 app.mount("/api", api)
