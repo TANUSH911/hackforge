@@ -32,7 +32,7 @@ export default function Inventory() {
               {list.map(f => (
                 <li key={f.id}>
                   <button className="card p-3 sm:p-4 w-full text-left flex items-center gap-4 hover:border-sky-300 transition" onClick={() => go(`/guard/item/${f.id}`)}>
-                    <Photo kind="found" id={f.id} alt={f.title} className="w-16 h-16 sm:w-20 sm:h-20 shrink-0" />
+                    <Photo kind="found" id={f.id} has={f.has_photo} alt={f.title} className="w-16 h-16 sm:w-20 sm:h-20 shrink-0" />
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2 flex-wrap"><p className="font-semibold">{f.title}</p><span className="text-ink2">{[f.colour, f.brand].filter(Boolean).join(' · ')}</span></div>
                       <p className="text-sm text-slate truncate mt-0.5">{f.is_id_card ? `USN ${f.usn || 'unknown'}` : f.hidden_details}</p>

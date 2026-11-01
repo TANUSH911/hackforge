@@ -63,7 +63,7 @@ export function ClaimReview({ params: [id] }) {
     try {
       const r = kind === 'approve' ? await api.approve(id) : await api.reject(id, reason)
       setResult({ kind, ...r }); setRejecting(false); q.reload(true)
-    } catch (e) { alert(e.message) } finally { setBusy(null) }
+    } catch (e) { alert(e.message); q.reload(true) } finally { setBusy(null) }
   }
 
   return (
@@ -143,7 +143,7 @@ export function ClaimReview({ params: [id] }) {
                   <p className="font-bold text-lg">Photo check</p>
                   <p className="text-slate text-sm">{c.compare && c.compare.ai_source !== 'unavailable' ? `AI says same item: ${c.compare.same}. ${c.compare.reason}` : 'Compare by eye.'}</p>
                   <div className="grid grid-cols-2 gap-3 mt-3">
-                    <figure><Photo kind="found" id={it.id} alt="Found item" className="w-full aspect-square" /><figcaption className="text-sm text-slate mt-1 text-center">{t('found_item')}</figcaption></figure>
+                    <figure><Photo kind="found" id={it.id} has={it.has_photo} alt="Found item" className="w-full aspect-square" /><figcaption className="text-sm text-slate mt-1 text-center">{t('found_item')}</figcaption></figure>
                     <figure>{c.vault_item?.has_photo ? <Photo kind="vault" id={c.vault_item.id} alt="Claimant's Vault photo" className="w-full aspect-square" /> : <div className="w-full aspect-square rounded-xl bg-slate-100 grid place-items-center text-slate text-sm text-center p-3">No Vault photo from claimant</div>}<figcaption className="text-sm text-slate mt-1 text-center">Claimant's Vault photo</figcaption></figure>
                   </div>
                 </div>

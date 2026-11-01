@@ -81,14 +81,15 @@ export const Notice = ({ tone = 'blue', icon = 'shield', children }) => {
 }
 
 // Authenticated photo (found photos are staff-only; vault/lost photos owner-only).
-export function Photo({ kind, id, alt, className = '' }) {
+export function Photo({ kind, id, alt, className = '', has = true }) {
   const [s, setS] = useState({ loading: true })
   useEffect(() => {
+    if (!has) return setS({})
     let url, alive = true
     setS({ loading: true })
     api.photo(kind, id).then(u => { url = u; alive && setS({ url: u }) }, e => alive && setS({ error: e }))
     return () => { alive = false; if (url?.startsWith('blob:')) URL.revokeObjectURL(url) }
-  }, [kind, id])
+  }, [kind, id, has])
   if (s.loading) return <div className={`skel ${className}`} />
   if (!s.url) return <div className={`bg-slate-100 text-slate grid place-items-center text-sm rounded-xl ${className}`}>No photo</div>
   return <img src={s.url} alt={alt} className={`object-cover bg-slate-100 rounded-xl ${className}`} />

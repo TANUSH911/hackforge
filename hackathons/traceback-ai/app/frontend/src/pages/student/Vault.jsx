@@ -48,15 +48,15 @@ export function Vault() {
       {adding && <div className="mb-6"><AddForm onCancel={() => setAdding(false)} onAdded={() => { setAdding(false); q.reload(true) }} /></div>}
       <Async q={q} rows={2} h="h-40" empty={{ icon: 'lock', title: 'Your Vault is empty', text: 'Add your phone, laptop or calculator. A serial number makes claims much faster.', action: !adding && <button className="btn btn-primary" onClick={() => setAdding(true)}>Add your first item</button> }}>
         {list => (
-          <ul className="grid md:grid-cols-2 gap-4">
+          <ul className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {list.map(v => (
               <li key={v.id} className="card p-5 flex gap-4">
                 {v.has_photo ? <Photo kind="vault" id={v.id} alt={v.name} className="w-24 h-24 shrink-0" /> : <div className="w-24 h-24 shrink-0 rounded-xl bg-primary-soft text-primary grid place-items-center"><Icon name={v.category} size={34} /></div>}
                 <div className="flex-1 min-w-0">
                   <p className="font-semibold text-lg leading-tight">{v.name}</p>
-                  {v.serial && <p className="text-sm text-slate mt-1">Serial <span className="font-mono">{v.serial}</span></p>}
+                  {v.serial && <p className="text-sm text-slate mt-1">Serial <span className="font-mono break-all">{v.serial}</span></p>}
                   {v.marks && <p className="text-[15px] text-ink2 mt-1">{v.marks}</p>}
-                  <div className="flex items-center gap-2 mt-3">
+                  <div className="flex flex-wrap items-center gap-x-2 mt-3">
                     <Badge tone="blue"><Icon name="qr" size={14} />QR active</Badge>
                     <button className="text-sm font-semibold text-primary min-h-9" onClick={() => go(`/q/${v.qr_token}`)}>Preview finder page</button>
                   </div>

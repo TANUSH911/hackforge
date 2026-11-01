@@ -44,7 +44,7 @@ Single source of truth: the backend implements this and the frontend calls it. `
 | `RESEED` | backend | unset | `1` = drop and reseed on every start (set on Render) |
 | `CORS_ORIGINS` | backend | `*` | Comma-separated allowed origins |
 | `VITE_API_URL` | frontend | `http://localhost:8000` | Backend URL, without `/api` |
-| `VITE_USE_MOCK` | frontend | `true` | Anything but `false` = in-browser mock backend. **Set `false` to use the real API** |
+| `VITE_USE_MOCK` | frontend | `false` | `true` = in-browser mock backend. Anything else uses the real API |
 | `VITE_DEMO_MODE` | frontend | `true` | `false` hides the demo logins and the "Demo data" badge. Mock mode always shows them |
 
 `main.py` reads `app/backend/.env` if it exists, so creating that file is enough (see `app/backend/.env.example`). Real environment variables win over the file.

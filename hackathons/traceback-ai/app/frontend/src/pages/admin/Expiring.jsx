@@ -20,7 +20,7 @@ export default function Expiring() {
           <ul className="space-y-3">
             {list.map(f => (
               <li key={f.id} className="card p-4 flex items-center gap-4 flex-wrap">
-                <button onClick={() => go(`/guard/item/${f.id}`)} className="shrink-0"><Photo kind="found" id={f.id} alt={f.title} className="w-16 h-16" /></button>
+                <button onClick={() => go(`/guard/item/${f.id}`)} className="shrink-0"><Photo kind="found" id={f.id} has={f.has_photo} alt={f.title} className="w-16 h-16" /></button>
                 <div className="flex-1 min-w-0">
                   <p className="font-semibold">{f.title} <span className="text-slate font-normal">#{f.id} · {[f.colour, f.brand].filter(Boolean).join(' ')}</span></p>
                   <p className="text-sm text-slate">{f.location} · {f.days_at_desk} days at the desk</p>

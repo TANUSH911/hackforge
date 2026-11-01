@@ -25,7 +25,7 @@ function Dropoffs({ t }) {
         {list => <ul className="space-y-3">{list.map(f => (
           <li key={f.id} className="card p-4 flex items-center gap-4 flex-wrap">
             <CatIcon cat={f.category} />
-            <div className="flex-1 min-w-0"><p className="font-semibold">{f.title} · {f.colour} {f.brand}</p><p className="text-sm text-slate">{f.finder?.name} · {f.location} · {timeAgo(f.found_at)}</p></div>
+            <div className="flex-1 min-w-0"><p className="font-semibold">{[f.title, f.colour, f.brand].filter(Boolean).join(' · ')}</p><p className="text-sm text-slate">{f.finder?.name} · {f.location} · {timeAgo(f.found_at)}</p></div>
             <button className="btn btn-ok w-full sm:w-auto" onClick={() => confirm(f.id)} disabled={busy === f.id}><Icon name="check" size={18} />{t('confirm_dropoff')}</button>
           </li>))}</ul>}
       </Async>

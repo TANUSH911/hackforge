@@ -3,7 +3,7 @@ import { DESK, MAX_ATTEMPTS } from '../../constants.js'
 import { go, timeAgo, useApi } from '../../lib.js'
 import { Async, CatIcon, PageHead, QR, StatusBadge } from '../../components/ui.jsx'
 
-export default function MyClaims() {
+export default function MyClaims({ user }) {
   const q = useApi(api.myClaims)
   return (
     <div className="max-w-3xl">
@@ -31,7 +31,7 @@ export default function MyClaims() {
                     </div>
                   </div>
                 )}
-                {c.status === 'rejected' && <p className="border-t border-line px-5 py-3 text-ink2 text-[15px]">Not approved{c.reject_reason ? `: ${c.reject_reason}` : ''}. {c.attempts_left > 0 && c.item.status === 'at_desk' ? <>You have {c.attempts_left} attempt{c.attempts_left > 1 ? 's' : ''} left. <button className="text-primary font-semibold" onClick={() => go(`/claim/${c.item.id}`)}>Try again</button></> : 'No attempts left for this item.'}</p>}
+                {c.status === 'rejected' && <p className="border-t border-line px-5 py-3 text-ink2 text-[15px]">Not approved{c.reject_reason ? `: ${c.reject_reason}` : ''}. {user.flagged ? 'Your account is on hold, so new claims are paused. Please meet the campus admin with your college ID.' : c.attempts_left > 0 && c.item.status === 'at_desk' ? <>You have {c.attempts_left} attempt{c.attempts_left > 1 ? 's' : ''} left. <button className="text-primary font-semibold" onClick={() => go(`/claim/${c.item.id}`)}>Try again</button></> : c.attempts_left > 0 ? 'This item is no longer available.' : 'No attempts left for this item.'}</p>}
                 {c.status === 'closed' && <p className="border-t border-line px-5 py-3 text-ink2 text-[15px]">Closed because the item went to its verified owner. This doesn't count against you.</p>}
                 {c.status === 'handed_over' && <p className="border-t border-line px-5 py-3 text-ink2 text-[15px]">Collected. Glad it found its way back.</p>}
               </li>

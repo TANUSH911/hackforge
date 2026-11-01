@@ -52,7 +52,7 @@ export default function Handover() {
         <div className="space-y-4 mt-5 fade">
           {found.high_value && <Notice tone="amber" icon="alert"><p className="font-bold text-lg">{t('high_value')}</p></Notice>}
           <div className="card p-5 flex gap-4 items-center">
-            <Photo kind="found" id={found.item.id} alt={found.item.title} className="w-24 h-24 shrink-0" />
+            <Photo kind="found" id={found.item.id} has={found.item.has_photo} alt={found.item.title} className="w-24 h-24 shrink-0" />
             <div className="min-w-0"><p className="text-xl font-bold">{found.item.title} #{found.item.id}</p><p className="text-ink2">{[found.item.colour, found.item.brand].filter(Boolean).join(' · ')}</p><p className="text-sm text-slate">{found.item.location}</p></div>
           </div>
           <div className="card p-5">
