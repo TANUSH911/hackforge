@@ -69,7 +69,7 @@ export async function resizeImage(file, max = 1024) {
 
 export const AI_SOURCE = {
   gemini: 'Gemini AI',
-  cache: 'AI (saved result)',
+  cache: 'Saved answer (demo ones are pre-written)',
   fallback: 'Basic match (AI offline)',
   unavailable: 'AI offline',
   mock: 'Demo AI result (mock)',

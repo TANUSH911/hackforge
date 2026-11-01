@@ -42,6 +42,7 @@ class RejectIn(BaseModel):
 
 class HandoverIn(BaseModel):
     code: str = Field("", max_length=20)
+    id_checked: bool = False
 
 
 def attempt_statuses(con, user_id, item_id):
@@ -61,7 +62,7 @@ def claim_questions(item_id: int, user=Depends(require("student")), con=Depends(
         raise HTTPException(404, "Item not found.")
     statuses = attempt_statuses(con, user["id"], item_id)
     reason = logic.blocked_reason(user, item, statuses)
-    return {"item": teaser(item), "questions": [{"id": q["id"], "q": q["q"]} for q in json.loads(item["questions_json"])],
+    return {"item": teaser(item), "questions": [{"id": q["id"], "q": q["q"]} for q in json.loads(item["questions_json"])] if item["status"] == "at_desk" else [],
             "attempts_used": len(statuses), "attempts_left": attempts_left(len(statuses)),
             "can_claim": reason is None, "blocked_reason": reason}
 
@@ -277,6 +278,8 @@ def handover_lookup(code: str, _user=Depends(require(*STAFF)), con=Depends(get_c
 
 @router.post("/handover")
 def handover(body: HandoverIn, guard=Depends(require(*STAFF)), con=Depends(get_con)):
+    if not body.id_checked:
+        raise HTTPException(400, "Check the student's college ID first.")
     with write_tx(con):
         claim = approved_claim_with_code(con, body.code)
         changed = con.execute("UPDATE claims SET status = 'handed_over' WHERE id = ? AND status = 'approved'",

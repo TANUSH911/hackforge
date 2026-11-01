@@ -325,7 +325,7 @@ const endpoints = {
     if (!isId && (b.hidden_details || '').length < 5) throw err(400, 'Add hidden details only the owner would know.')
     if (isId && b.usn && !/^1BM\d{2}[A-Z]{2,3}\d{3}$/i.test(b.usn)) throw err(400, 'That USN does not look right, e.g. 1BM23CS024.')
     const f = {
-      id: nextId(), finder_id: u.id, category: b.category, title: b.title || label(b.category), colour: b.colour || '', brand: b.brand || '', serial: b.serial || '',
+      id: nextId(), finder_id: u.id, category: b.category, title: (b.category === 'other' && b.title) || label(b.category), colour: b.colour || '', brand: b.brand || '', serial: b.serial || '',
       hidden_details: b.hidden_details || '', visible_marks: b.visible_marks || '', location: b.location, found_at: nowIso(),
       status: u.role === 'student' ? 'awaiting_dropoff' : 'at_desk', is_id_card: isId, usn: isId ? (b.usn || '').toUpperCase() || null : null,
       has_photo: !!photo, questions: [], created_at: nowIso(),
@@ -391,7 +391,7 @@ const endpoints = {
     else if (f.status !== 'at_desk') blocked_reason = 'unavailable'
     else if (used.some(c => c.status === 'pending')) blocked_reason = 'pending'
     else if (used.length >= MAX_ATTEMPTS) blocked_reason = 'attempts'
-    return { item: teaser(f), questions: f.questions.map(q => ({ id: q.id, q: q.q })), attempts_used: used.length, attempts_left: Math.max(0, MAX_ATTEMPTS - used.length), can_claim: !blocked_reason, blocked_reason }
+    return { item: teaser(f), questions: f.status === 'at_desk' ? f.questions.map(q => ({ id: q.id, q: q.q })) : [], attempts_used: used.length, attempts_left: Math.max(0, MAX_ATTEMPTS - used.length), can_claim: !blocked_reason, blocked_reason }
   },
   async submitClaim({ item_id, description, answers = [], vault_item_id = null }) {
     const u = me(['student'])
@@ -488,8 +488,9 @@ const endpoints = {
     const f = item(c.item_id), cl = user(c.user_id)
     return { claim_id: c.id, code: c.handover_code, high_value: HIGH_VALUE.has(f.category), item: full(f), claimant: { id: cl.id, name: cl.name, usn: cl.usn, email: cl.email } }
   },
-  async handover(code) {
+  async handover(code, id_checked) {
     const u = me(['guard', 'admin'])
+    if (!id_checked) throw err(400, "Check the student's college ID first.")
     const c = db.claims.find(x => x.handover_code === String(code).trim() && x.status === 'approved')
     if (!c) throw err(404, 'No approved claim with this code. Check the digits.')
     const f = item(c.item_id), cl = user(c.user_id)

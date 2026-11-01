@@ -22,6 +22,11 @@ class DisposeIn(BaseModel):
     action: str = ""
 
 
+def public_title(category, typed):
+    """Students see this title, so it's the category label. Typed text would leak colour or brand; only "other" needs it."""
+    return (category == "other" and typed.strip()) or CATEGORIES[category]
+
+
 @router.get("/feed")
 def feed(category: str = "", location: str = "", _user=Depends(current_user), con=Depends(get_con)):
     logic.sweep_expiry(con)
@@ -106,7 +111,7 @@ def log_found(category: str = Form("", max_length=30), location: str = Form("", 
     check_found_form(category, location, hidden_details, usn)
     is_id_card = category == "id_card"
     is_staff = user["role"] in STAFF
-    fields = {"category": category, "location": location, "title": title.strip() or CATEGORIES[category],
+    fields = {"category": category, "location": location, "title": public_title(category, title),
               "colour": colour.strip(), "brand": brand.strip(), "serial": serial.strip(),
               "hidden_details": hidden_details, "visible_marks": visible_marks.strip(),
               "is_id_card": int(is_id_card), "usn": (usn.upper() or None) if is_id_card else None}

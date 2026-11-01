@@ -126,7 +126,7 @@ export default function FoundForm({ t, idCard = false, student = false, onSaved 
         ) : (
           <>
             {/* Public title stays English: students read it in the feed. */}
-            <Field label={t('title')} hint={t('title_hint')}><input className={cls('title')} name="title" value={f.title} onChange={e => set('title', e.target.value)} placeholder="Phone" maxLength={40} /></Field>
+            {f.category === 'other' && <Field label={t('title')} hint={t('title_hint')}><input className={cls('title')} name="title" value={f.title} onChange={e => set('title', e.target.value)} placeholder="Lunch box" maxLength={40} /></Field>}
             <div className="grid sm:grid-cols-2 gap-4">
               <Field label={t('colour')}><input className={cls('colour')} name="colour" value={f.colour} onChange={e => set('colour', e.target.value)} placeholder="Black" /></Field>
               <Field label={t('brand')}><input className={cls('brand')} name="brand" value={f.brand} onChange={e => set('brand', e.target.value)} placeholder="Samsung" /></Field>

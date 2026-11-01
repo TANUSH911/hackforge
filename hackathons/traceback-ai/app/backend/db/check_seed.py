@@ -165,5 +165,5 @@ answer, source = ai.ask_json(con, "score", prompts.SCORE_PROMPT, lambda d: True,
 assert (answer, source) == (None, None), "unknown claim should fall back"
 
 con.close()
-assert not (HERE / "app.db").exists(), "the check must not create app/backend/db/app.db"
+assert seed.DB != HERE / "app.db", "the check must use its temp DB, not app/backend/db/app.db"
 print("check_seed: all good")

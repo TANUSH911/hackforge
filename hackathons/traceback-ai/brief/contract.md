@@ -127,7 +127,7 @@ Single source of truth: the backend implements this and the frontend calls it. `
 - No AI available → `200` with all fields `null` and `"ai_source": "unavailable"` (UI shows "AI offline – fill manually"). 400 if no photo.
 
 **`POST /found`** — any role, multipart: `category`*, `location`*, `title`, `colour`, `brand`, `serial`, `hidden_details` (* required unless `category=id_card`; min 5 chars), `visible_marks`, `usn` (ID cards), `photo` (file, optional, ≤ 2 MB JPEG, PNG or WEBP — the UI resizes normal photos to a 1024 px JPEG; the demo photo is a PNG). Trim text fields before saving: the AI cache keys use the saved text.
-- Staff → `status = at_desk`; student → `status = awaiting_dropoff`. `title` defaults to the category label. `found_at = now`.
+- Staff → `status = at_desk`; student → `status = awaiting_dropoff`. `title` is always the category label, because students see it and free text could reveal colour or brand. Only `category=other` keeps the typed title. `found_at = now`.
 - Not an ID card: generate questions (AI `questions` or 3 generic fallbacks, below), then run matching (§ Matching).
 - ID card with a USN that belongs to a user, **once the card is `at_desk`** (immediately for staff; at `confirm-dropoff` for a student's report, because the card isn't at the desk yet): create an **approved** claim for that user with a handover code (no questions, `score: null`), set item `reserved`, notify them: `Your college ID card was found at {location}. Collect it from the Main Gate security desk with code {code}.` (link `/claims`).
 - Event `logged` with note `Logged at desk · {location}` (staff) or `Reported by a student · {location}`.
@@ -152,7 +152,7 @@ Single source of truth: the backend implements this and the frontend calls it. `
   "attempts_used": 0, "attempts_left": 3, "can_claim": true,
   "blocked_reason": null }
 ```
-`blocked_reason` (first that applies): `flagged` (user flagged) → `finder` (user reported finding this item) → `unavailable` (item not `at_desk`) → `pending` (user already has a pending claim on it) → `attempts` (3 used). `can_claim = blocked_reason == null`. **Never include `expected`.**
+`blocked_reason` (first that applies): `flagged` (user flagged) → `finder` (user reported finding this item) → `unavailable` (item not `at_desk`) → `pending` (user already has a pending claim on it) → `attempts` (3 used). `can_claim = blocked_reason == null`. `questions` is empty unless `status = at_desk`. **Never include `expected`.**
 
 **`POST /claims`** — student.
 ```json
@@ -208,7 +208,7 @@ Server then: scores (AI `score`, claim text passed as quoted data), computes `se
   "claimant": { "id": 4, "name": "Ananya Sharma", "usn": "1BM23CS024", "email": "ananya@bmsce.ac.in" } }
 ```
 
-**`POST /handover`** — staff. `{ "code": "482913" }`. Claim → `handed_over`, item → `returned` (+ `returned_at`), event `handed_over` (`Handed to {name} ({usn}) by {guard} · college ID checked`), notify claimant, close the claimant's open lost reports matched to this item.
+**`POST /handover`** — staff. `{ "code": "482913", "id_checked": true }` (400 `Check the student's college ID first.` unless true). Claim → `handed_over`, item → `returned` (+ `returned_at`), event `handed_over` (`Handed to {name} ({usn}) by {guard} · college ID checked`), notify claimant, close the claimant's open lost reports matched to this item.
 → `{ "ok": true, "claim_id": 1106, "item_id": 132, "status": "returned" }`
 
 ### Lost reports and matches

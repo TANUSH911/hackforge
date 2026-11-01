@@ -50,7 +50,7 @@ export const api = USE_MOCK ? mock : {
   approve: id => req(`/claims/${id}/approve`, { method: 'POST' }),
   reject: (id, reason) => req(`/claims/${id}/reject`, { json: { reason } }),
   handoverLookup: code => req(`/handover/${encodeURIComponent(code)}`),
-  handover: code => req('/handover', { json: { code } }),
+  handover: (code, id_checked) => req('/handover', { json: { code, id_checked } }),
 
   reportLost: form => req('/lost', { form }),
   myLost: () => req('/lost/mine'),

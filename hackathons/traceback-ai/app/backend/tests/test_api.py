@@ -243,6 +243,22 @@ class TestRoles(ApiTest):  # (d)
         body = self.post("/claims", ananya, expect=403, json={"item_id": reported["id"], "description": "That is my bottle", "answers": []})
         self.assertEqual(body["detail"], "You reported finding this item, so you cannot claim it.")
 
+    def test_handover_needs_the_id_check(self):
+        guard = self.login(GUARD)
+        self.post("/handover", guard, expect=400, json={"code": "482913"})
+        self.assertEqual(self.post("/handover", guard, json={"code": "482913", "id_checked": True})["status"], "returned")
+
+    def test_typed_title_never_reaches_students(self):
+        guard = self.login(GUARD)
+        leaky = {**PHONE_FORM, "title": "Red Redmi Note 12"}
+        self.assertEqual(self.post("/found", guard, data=leaky)["title"], "Phone")
+        other = {**PHONE_FORM, "category": "other", "title": "Lunch box"}
+        self.assertEqual(self.post("/found", guard, data=other)["title"], "Lunch box")
+
+    def test_questions_hidden_once_item_is_gone(self):
+        ananya = self.login(ANANYA)
+        self.assertEqual(self.get("/found/111/questions", ananya)["questions"], [])  # reserved for Priya
+
     def test_student_gets_403_on_staff_and_admin_routes(self):
         ananya = self.login(ANANYA)
         for method, path in [("GET", "/found"), ("GET", "/claims"), ("GET", "/claims/1104"), ("POST", "/claims/1104/approve"),
@@ -392,8 +408,8 @@ class TestDemoScript(ApiTest):  # (f)
         self.assertEqual(self.get("/feed?category=phone", ananya), [])
         lookup = self.get(f"/handover/{code}", guard)
         self.assertEqual((lookup["claim_id"], lookup["claimant"]["usn"], lookup["high_value"]), (1106, "1BM23CS024", True))
-        self.assertEqual(self.post("/handover", guard, json={"code": code}), {"ok": True, "claim_id": 1106, "item_id": 132, "status": "returned"})
-        self.post("/handover", guard, expect=404, json={"code": code})
+        self.assertEqual(self.post("/handover", guard, json={"code": code, "id_checked": True}), {"ok": True, "claim_id": 1106, "item_id": 132, "status": "returned"})
+        self.post("/handover", guard, expect=404, json={"code": code, "id_checked": True})
         item = self.get("/found/132", guard)
         self.assertEqual(item["status"], "returned")
         self.assertIsNotNone(item["returned_at"])
@@ -458,7 +474,7 @@ class TestApproveRules(ApiTest):  # (g)
         guard = self.login(GUARD)
         message = "No approved claim with this code. Check the digits."
         self.assertEqual(self.get("/handover/000000", guard, expect=404)["detail"], message)
-        self.assertEqual(self.post("/handover", guard, expect=404, json={"code": "000000"})["detail"], message)
+        self.assertEqual(self.post("/handover", guard, expect=404, json={"code": "000000", "id_checked": True})["detail"], message)
         self.assertEqual(self.get("/handover/482913", guard)["claimant"]["name"], "Priya Nair")
 
 

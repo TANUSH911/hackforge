@@ -20,7 +20,7 @@ export default function Handover() {
   }
   async function complete() {
     setBusy(true); setError(null)
-    try { setDone(await api.handover(code)) } catch (er) { setError(er.message) } finally { setBusy(false) }
+    try { setDone(await api.handover(code, idChecked)) } catch (er) { setError(er.message) } finally { setBusy(false) }
   }
   const reset = () => { setCode(''); setFound(null); setDone(null); setError(null) }
 
