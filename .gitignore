@@ -9,3 +9,7 @@ __pycache__/
 dist/
 *.db
 uploads/
+
+# Personal study notes (not part of HackForge)
+docs/learning/*-Exam-Notes.*
+docs/learning/*-Unit*-Notes.*
