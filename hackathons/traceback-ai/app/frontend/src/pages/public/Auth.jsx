@@ -31,16 +31,16 @@ function AuthShell({ title, sub, children, aside }) {
           <div className="mt-8">{children}</div>
         </div></div>
       </div>
-      <div className="hidden lg:flex bg-night text-white p-12 items-center">{aside}</div>
+      <div className="hidden lg:flex bg-night/60 backdrop-blur-md border-l border-line text-ink p-12 items-center">{aside}</div>
     </div>
   )
 }
 const Aside = () => (
   <div className="max-w-md">
-    <p className="text-sky-300 font-semibold">Why TraceBackAI</p>
+    <p className="text-primary font-semibold">Why TraceBackAI</p>
     <p className="text-3xl font-bold leading-tight mt-3">Found items stay hidden. Owners prove it's theirs.</p>
-    <ul className="mt-8 space-y-4 text-slate-300">
-      {['Secret questions only the owner can answer', 'AI scores claims, a guard decides', 'One-time handover code + college ID check', 'Every step in a custody log'].map(t => <li key={t} className="flex gap-3"><span className="text-sky-300 mt-0.5"><Icon name="check" /></span>{t}</li>)}
+    <ul className="mt-8 space-y-4 text-ink2">
+      {['Secret questions only the owner can answer', 'AI scores claims, a guard decides', 'One-time handover code + college ID check', 'Every step in a custody log'].map(t => <li key={t} className="flex gap-3"><span className="text-primary mt-0.5"><Icon name="check" /></span>{t}</li>)}
     </ul>
   </div>
 )

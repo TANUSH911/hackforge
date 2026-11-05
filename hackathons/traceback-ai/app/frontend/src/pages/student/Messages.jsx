@@ -15,7 +15,7 @@ export function Messages() {
           <ul className="card divide-y divide-line overflow-hidden">
             {list.map(t => (
               <li key={t.id}>
-                <button className="w-full text-left p-4 flex items-center gap-4 hover:bg-slate-50" onClick={() => go(`/messages/${t.id}`)}>
+                <button className="w-full text-left p-4 flex items-center gap-4 hover:bg-white/5" onClick={() => go(`/messages/${t.id}`)}>
                   <CatIcon cat={t.vault_item.category} />
                   <div className="flex-1 min-w-0">
                     <div className="flex justify-between gap-2"><p className="font-semibold truncate">{t.vault_item.name}</p><span className="text-sm text-slate shrink-0">{t.last_message && timeAgo(t.last_message.created_at)}</span></div>

@@ -9,23 +9,23 @@ const NAV = {
   admin: [['/admin/analytics', 'Analytics', 'chart'], ['/admin/fraud', 'Fraud', 'flag'], ['/admin/expiring', 'Expiring', 'clock'], ['/admin/users', 'Users', 'users'], ['/admin/audit', 'Audit log', 'list']],
 }
 
-export function Brand({ dark = false }) {
+export function Brand() {
   return (
     <button className="flex items-center gap-2.5 min-h-11" onClick={() => go('/')} aria-label="TraceBackAI home">
       <Logo size={32} />
-      <span className={`font-bold text-lg tracking-tight ${dark ? 'text-white' : 'text-ink'}`}>TraceBack<span className="text-primary">AI</span></span>
+      <span className={`font-bold text-lg tracking-tight text-ink`}>TraceBack<span className="text-primary">AI</span></span>
     </button>
   )
 }
-export const DemoBadge = () => DEMO_MODE && <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-warn-soft text-warn border border-amber-200 whitespace-nowrap" title="All records are made-up seed data for the demo">Demo data</span>
+export const DemoBadge = () => DEMO_MODE && <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-warn-soft text-warn border border-warn/30 whitespace-nowrap" title="All records are made-up seed data for the demo">Demo data</span>
 
 function Bell() {
   const q = usePoll(api.notifications, 10000)
   const unread = q.data?.filter(n => !n.read).length || 0
   return (
-    <button className="relative w-11 h-11 grid place-items-center rounded-xl hover:bg-slate-100 text-ink2" onClick={() => go('/notifications')} aria-label={`Notifications, ${unread} unread`}>
+    <button className="relative w-11 h-11 grid place-items-center rounded-xl hover:bg-white/5 text-ink2" onClick={() => go('/notifications')} aria-label={`Notifications, ${unread} unread`}>
       <Icon name="bell" size={22} />
-      {unread > 0 && <span className="absolute top-1.5 right-1.5 min-w-5 h-5 px-1 rounded-full bg-bad text-white text-xs font-bold grid place-items-center pop">{unread}</span>}
+      {unread > 0 && <span className="absolute top-1.5 right-1.5 min-w-5 h-5 px-1 rounded-full bg-bad text-night text-xs font-bold grid place-items-center pop">{unread}</span>}
     </button>
   )
 }
@@ -33,8 +33,8 @@ function Bell() {
 function LangToggle() {
   const { lang, setLang } = useLang()
   return (
-    <div className="flex items-center rounded-xl border border-line bg-white p-0.5" role="group" aria-label="Language">
-      {LANGS.map(([k, l]) => <button key={k} onClick={() => setLang(k)} aria-pressed={lang === k} className={`px-2.5 min-h-9 rounded-lg text-sm font-semibold ${lang === k ? 'bg-primary text-white' : 'text-ink2'}`}>{l}</button>)}
+    <div className="flex items-center rounded-xl border border-line bg-white/5 p-0.5" role="group" aria-label="Language">
+      {LANGS.map(([k, l]) => <button key={k} onClick={() => setLang(k)} aria-pressed={lang === k} className={`px-2.5 min-h-9 rounded-lg text-sm font-semibold ${lang === k ? 'bg-primary text-night' : 'text-ink2'}`}>{l}</button>)}
     </div>
   )
 }
@@ -48,7 +48,7 @@ export default function Layout({ user, path, children }) {
   const active = href => (href === '/guard' || href === '/home' ? path === href : path.startsWith(href))
   return (
     <div className="min-h-screen">
-      <header className="bg-white/90 backdrop-blur border-b border-line sticky top-0 z-30 no-print">
+      <header className="bg-night/70 backdrop-blur-md border-b border-line sticky top-0 z-30 no-print">
         <div className="max-w-6xl mx-auto px-4 h-16 flex items-center gap-3">
           <Brand />
           <DemoBadge />
@@ -59,12 +59,12 @@ export default function Layout({ user, path, children }) {
             <span className="font-semibold text-[15px]">{user.name}</span>
             <span className="text-xs text-slate capitalize">{user.role}{user.usn ? ` · ${user.usn}` : ''}</span>
           </div>
-          <button className="w-11 h-11 grid place-items-center rounded-xl hover:bg-slate-100 text-ink2" onClick={logout} aria-label="Log out" title="Log out"><Icon name="logout" /></button>
+          <button className="w-11 h-11 grid place-items-center rounded-xl hover:bg-white/5 text-ink2" onClick={logout} aria-label="Log out" title="Log out"><Icon name="logout" /></button>
         </div>
         <nav className="max-w-6xl mx-auto px-4 flex gap-1 overflow-x-auto no-scrollbar pb-2" aria-label="Main">
           {items.map(([href, l, icon]) => (
             <button key={href} onClick={() => go(href)} aria-current={active(href) ? 'page' : undefined}
-              className={`flex items-center gap-1.5 px-3 min-h-10 rounded-lg text-[15px] font-semibold whitespace-nowrap transition ${active(href) ? 'bg-primary-soft text-primary-dark' : 'text-ink2 hover:bg-slate-100'}`}>
+              className={`flex items-center gap-1.5 px-3 min-h-10 rounded-lg text-[15px] font-semibold whitespace-nowrap transition ${active(href) ? 'bg-primary-soft text-primary-dark' : 'text-ink2 hover:bg-white/5'}`}>
               <Icon name={icon} size={17} />{labelOf(href, l)}
             </button>
           ))}

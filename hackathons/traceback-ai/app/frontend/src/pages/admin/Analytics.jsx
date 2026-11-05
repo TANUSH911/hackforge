@@ -11,8 +11,8 @@ const BLOCKS = {
   'Admin Block': [220, 262, 160, 66], 'Hostel': [410, 256, 150, 84], 'Parking': [30, 280, 160, 84], 'Main Gate': [255, 360, 100, 36],
 }
 const lerp = (a, b, k) => Math.round(a + (b - a) * k)
-// Sequential single-hue ramp: pale amber (few) to deep red (many).
-const heat = k => `rgb(${lerp(254, 185, k)},${lerp(243, 28, k)},${lerp(199, 28, k)})`
+// Sequential ramp for a dark page: dim steel (few) to bright bronze (many).
+const heat = k => `rgb(${lerp(61, 226, k)},${lerp(77, 170, k)},${lerp(85, 122, k)})`
 
 function Heatmap({ data }) {
   const max = Math.max(1, ...data.map(d => d.total))
@@ -20,17 +20,17 @@ function Heatmap({ data }) {
   return (
     <figure>
       <svg viewBox="0 0 710 410" className="w-full h-auto" role="img" aria-label="Campus heatmap of lost and found reports by place">
-        <rect x="0" y="0" width="710" height="410" rx="16" fill="#f8fafc" />
-        <path d="M305 360 V250 M200 125 H590 M200 125 V350 M395 20 V350 M20 255 H590" stroke="#e2e8f0" strokeWidth="14" fill="none" strokeLinecap="round" />
+        <rect x="0" y="0" width="710" height="410" rx="16" fill="#10232A" />
+        <path d="M305 360 V250 M200 125 H590 M200 125 V350 M395 20 V350 M20 255 H590" stroke="#3D4D55" strokeWidth="14" fill="none" strokeLinecap="round" />
         {Object.entries(BLOCKS).map(([name, [x, y, w, h]]) => {
           const d = by[name] || { total: 0, lost: 0, found: 0 }, k = d.total / max
           const dark = k > 0.55
           return (
             <g key={name}>
               <title>{`${name}: ${d.found} found, ${d.lost} lost reports`}</title>
-              <rect x={x} y={y} width={w} height={h} rx={name === 'Sports Ground' ? 40 : 10} fill={d.total ? heat(k) : '#fff'} stroke={d.total ? 'none' : '#cbd5e1'} strokeDasharray={d.total ? undefined : '4 4'} />
-              <text x={x + w / 2} y={y + h / 2 - (h > 50 ? 6 : 0)} textAnchor="middle" fontSize="13" fontWeight="600" fill={dark ? '#fff' : '#0f172a'}>{name}</text>
-              {h > 50 && <text x={x + w / 2} y={y + h / 2 + 16} textAnchor="middle" fontSize="18" fontWeight="700" fill={dark ? '#fff' : '#334155'}>{d.total}</text>}
+              <rect x={x} y={y} width={w} height={h} rx={name === 'Sports Ground' ? 40 : 10} fill={d.total ? heat(k) : '#161616'} stroke={d.total ? 'none' : '#A79E9C'} strokeDasharray={d.total ? undefined : '4 4'} />
+              <text x={x + w / 2} y={y + h / 2 - (h > 50 ? 6 : 0)} textAnchor="middle" fontSize="13" fontWeight="600" fill={dark ? '#161616' : '#EDE3DC'}>{name}</text>
+              {h > 50 && <text x={x + w / 2} y={y + h / 2 + 16} textAnchor="middle" fontSize="18" fontWeight="700" fill={dark ? '#161616' : '#D3C3B9'}>{d.total}</text>}
             </g>
           )
         })}
@@ -62,8 +62,8 @@ export default function Analytics() {
                 <Stat label="Rejected claims" value={k.rejected_claims} sub={`${k.flagged_users} account${k.flagged_users === 1 ? '' : 's'} flagged`} tone={k.flagged_users ? 'red' : undefined} />
               </div>
               <div className="grid grid-cols-2 gap-4 mt-4">
-                <button className="card p-4 flex items-center gap-3 text-left hover:border-sky-300" onClick={() => go('/guard/claims')}><Icon name="shield" className="text-primary" /><span className="flex-1"><b className="tabular">{k.pending_claims}</b> claim{k.pending_claims === 1 ? '' : 's'} waiting for review</span><Icon name="chevron" className="text-slate" /></button>
-                <button className="card p-4 flex items-center gap-3 text-left hover:border-sky-300" onClick={() => go('/admin/expiring')}><Icon name="clock" className="text-warn" /><span className="flex-1"><b className="tabular">{k.expiring}</b> item{k.expiring === 1 ? '' : 's'} at or past 25 days</span><Icon name="chevron" className="text-slate" /></button>
+                <button className="card p-4 flex items-center gap-3 text-left hover:border-primary/60" onClick={() => go('/guard/claims')}><Icon name="shield" className="text-primary" /><span className="flex-1"><b className="tabular">{k.pending_claims}</b> claim{k.pending_claims === 1 ? '' : 's'} waiting for review</span><Icon name="chevron" className="text-slate" /></button>
+                <button className="card p-4 flex items-center gap-3 text-left hover:border-primary/60" onClick={() => go('/admin/expiring')}><Icon name="clock" className="text-warn" /><span className="flex-1"><b className="tabular">{k.expiring}</b> item{k.expiring === 1 ? '' : 's'} at or past 25 days</span><Icon name="chevron" className="text-slate" /></button>
               </div>
 
               <div className="grid lg:grid-cols-[1.6fr_1fr] gap-6 mt-6">
@@ -88,7 +88,7 @@ export default function Analytics() {
                     {d.by_category.map(c => (
                       <li key={c.category} className="flex items-center gap-3">
                         <span className="w-28 text-[15px] truncate">{CAT_LABEL[c.category]}</span>
-                        <span className="flex-1 h-3 rounded-full bg-slate-100 overflow-hidden"><span className="block h-full rounded-full bg-primary" style={{ width: `${(100 * c.count) / maxCat}%` }} /></span>
+                        <span className="flex-1 h-3 rounded-full bg-white/5 overflow-hidden"><span className="block h-full rounded-full bg-primary" style={{ width: `${(100 * c.count) / maxCat}%` }} /></span>
                         <span className="w-6 text-right font-semibold tabular">{c.count}</span>
                       </li>
                     ))}

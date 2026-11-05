@@ -59,9 +59,9 @@ export function Icon({ name, size = 20, className = '', stroke = 1.8 }) {
 export function Logo({ size = 32 }) {
   return (
     <svg width={size} height={size} viewBox="0 0 32 32" aria-hidden="true">
-      <rect width="32" height="32" rx="9" fill="#0369A1" />
-      <path d="M16 6.5a7.5 7.5 0 0 0-7.5 7.5c0 5.4 7.5 11.5 7.5 11.5s7.5-6.1 7.5-11.5A7.5 7.5 0 0 0 16 6.5z" fill="#fff" />
-      <path d="m12.8 14 2.2 2.2 4.2-4.2" fill="none" stroke="#0369A1" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+      <rect width="32" height="32" rx="9" fill="#B58863" />
+      <path d="M16 6.5a7.5 7.5 0 0 0-7.5 7.5c0 5.4 7.5 11.5 7.5 11.5s7.5-6.1 7.5-11.5A7.5 7.5 0 0 0 16 6.5z" fill="#161616" />
+      <path d="m12.8 14 2.2 2.2 4.2-4.2" fill="none" stroke="#B58863" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   )
 }

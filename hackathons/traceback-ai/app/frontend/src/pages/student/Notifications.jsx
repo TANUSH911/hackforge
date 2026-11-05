@@ -17,7 +17,7 @@ export default function Notifications() {
           <ul className="card divide-y divide-line overflow-hidden">
             {list.map(n => (
               <li key={n.id}>
-                <button className={`w-full text-left p-4 flex gap-3 items-start hover:bg-slate-50 ${n.read ? '' : 'bg-primary-soft/40'}`} onClick={() => n.link && go(n.link)}>
+                <button className={`w-full text-left p-4 flex gap-3 items-start hover:bg-white/5 ${n.read ? '' : 'bg-primary-soft/40'}`} onClick={() => n.link && go(n.link)}>
                   <span className={`mt-1 w-2.5 h-2.5 rounded-full shrink-0 ${n.read ? 'bg-transparent' : 'bg-primary'}`} />
                   <div className="flex-1 min-w-0"><p className={n.read ? 'text-ink2' : 'font-semibold'}>{n.text}</p><p className="text-sm text-slate mt-0.5">{timeAgo(n.created_at)}</p></div>
                   {n.link && <Icon name="chevron" className="text-slate shrink-0 mt-1" />}

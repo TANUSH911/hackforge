@@ -31,7 +31,7 @@ export default function Inventory() {
             <ul className="space-y-3">
               {list.map(f => (
                 <li key={f.id}>
-                  <button className="card p-3 sm:p-4 w-full text-left flex items-center gap-4 hover:border-sky-300 transition" onClick={() => go(`/guard/item/${f.id}`)}>
+                  <button className="card p-3 sm:p-4 w-full text-left flex items-center gap-4 hover:border-primary/60 transition" onClick={() => go(`/guard/item/${f.id}`)}>
                     <Photo kind="found" id={f.id} has={f.has_photo} alt={f.title} className="w-16 h-16 sm:w-20 sm:h-20 shrink-0" />
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2 flex-wrap"><p className="font-semibold">{f.title}</p><span className="text-ink2">{[f.colour, f.brand].filter(Boolean).join(' · ')}</span></div>

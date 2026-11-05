@@ -107,9 +107,9 @@ export function ChatList({ messages, mine, theirLabel }) {
     <ul className="mt-5 space-y-3">
       {messages.map(m => (
         <li key={m.id} className={`flex ${mine(m) ? 'justify-end' : 'justify-start'}`}>
-          <div className={`max-w-[85%] rounded-2xl px-4 py-2.5 ${mine(m) ? 'bg-primary text-white rounded-br-md' : 'bg-white border border-line rounded-bl-md'}`}>
+          <div className={`max-w-[85%] rounded-2xl px-4 py-2.5 ${mine(m) ? 'bg-primary text-night rounded-br-md' : 'bg-white/5 border border-line rounded-bl-md'}`}>
             <p className="whitespace-pre-wrap break-words">{m.body}</p>
-            <p className={`text-xs mt-1 ${mine(m) ? 'text-sky-100' : 'text-slate'}`}>{mine(m) ? 'You' : theirLabel} · {timeAgo(m.created_at)}</p>
+            <p className={`text-xs mt-1 ${mine(m) ? 'text-night/70' : 'text-slate'}`}>{mine(m) ? 'You' : theirLabel} · {timeAgo(m.created_at)}</p>
           </div>
         </li>
       ))}

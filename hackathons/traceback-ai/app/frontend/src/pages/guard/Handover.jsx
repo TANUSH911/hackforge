@@ -26,7 +26,7 @@ export default function Handover() {
 
   if (done) return (
     <div className="max-w-md mx-auto text-center card p-8 pop">
-      <div className="mx-auto w-24 h-24 rounded-full bg-ok text-white grid place-items-center shadow-lg shadow-green-900/20"><Icon name="check" size={52} stroke={2.6} /></div>
+      <div className="mx-auto w-24 h-24 rounded-full bg-ok text-night grid place-items-center shadow-lg shadow-black/30"><Icon name="check" size={52} stroke={2.6} /></div>
       <h1 className="text-3xl font-bold mt-5">{t('returned')}</h1>
       <p className="text-ink2 mt-2">{found.item.title} handed to {found.claimant.name} ({found.claimant.usn}). The custody log is updated.</p>
       <div className="grid grid-cols-2 gap-3 mt-6">
@@ -60,7 +60,7 @@ export default function Handover() {
             <p className="text-2xl font-bold">{found.claimant.name}</p>
             <p className="text-3xl font-mono font-bold tracking-wider text-primary-dark mt-1">{found.claimant.usn}</p>
             <label className="flex items-center gap-3 mt-4 min-h-12 rounded-xl bg-canvas px-4 cursor-pointer">
-              <input type="checkbox" className="w-6 h-6 accent-[#15803d]" checked={idChecked} onChange={e => setIdChecked(e.target.checked)} />
+              <input type="checkbox" className="w-6 h-6 accent-[#8CCB9E]" checked={idChecked} onChange={e => setIdChecked(e.target.checked)} />
               <span className="font-semibold">Name and USN on the college ID match</span>
             </label>
           </div>

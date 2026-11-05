@@ -11,15 +11,15 @@ function Alerts() {
   return (
     <section className="mb-8 space-y-3" aria-label="Match alerts">
       {q.data.map(m => (
-        <div key={m.id} className="rounded-2xl bg-gradient-to-r from-primary to-sky-600 text-white p-5 flex flex-col sm:flex-row sm:items-center gap-4 shadow-lg shadow-sky-900/10 pop">
-          <span className="w-12 h-12 rounded-xl bg-white/15 grid place-items-center shrink-0"><Icon name={m.category} size={24} /></span>
+        <div key={m.id} className="rounded-2xl bg-gradient-to-r from-primary to-ink2 text-night p-5 flex flex-col sm:flex-row sm:items-center gap-4 shadow-lg shadow-black/30 pop">
+          <span className="w-12 h-12 rounded-xl bg-night/15 grid place-items-center shrink-0"><Icon name={m.category} size={24} /></span>
           <div className="flex-1 min-w-0">
-            <p className="text-sm font-semibold text-sky-100">Possible match for your lost report · {timeAgo(m.created_at)}</p>
+            <p className="text-sm font-semibold text-night/75">Possible match for your lost report · {timeAgo(m.created_at)}</p>
             <p className="text-lg font-semibold mt-0.5">{m.message}</p>
           </div>
           {m.item_status === 'at_desk'
-            ? <button className="btn bg-white text-primary-dark hover:bg-sky-50 shrink-0" onClick={() => go(`/claim/${m.found_id}`)}>This might be mine</button>
-            : <span className="text-sm font-semibold bg-white/15 rounded-full px-3 py-1.5 shrink-0">Being dropped at the desk</span>}
+            ? <button className="btn bg-night text-ink hover:bg-deep shrink-0" onClick={() => go(`/claim/${m.found_id}`)}>This might be mine</button>
+            : <span className="text-sm font-semibold bg-night/15 rounded-full px-3 py-1.5 shrink-0">Being dropped at the desk</span>}
         </div>
       ))}
     </section>
@@ -59,7 +59,7 @@ export default function StudentHome({ user }) {
           <ul className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
             {items.map(it => (
               <li key={it.id}>
-                <button className="card p-4 w-full text-left flex items-center gap-4 hover:border-sky-300 hover:shadow-md transition group" onClick={() => go(`/claim/${it.id}`)}>
+                <button className="card p-4 w-full text-left flex items-center gap-4 hover:border-primary/60 hover:shadow-md transition group" onClick={() => go(`/claim/${it.id}`)}>
                   <CatIcon cat={it.category} />
                   <div className="flex-1 min-w-0">
                     <p className="font-semibold truncate">{it.title}</p>

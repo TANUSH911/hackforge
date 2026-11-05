@@ -86,12 +86,12 @@ export function Stickers() {
         {list => (
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 print:gap-0 print:grid-cols-3">
             {list.flatMap(v => [v, v]).map((v, i) => (
-              <div key={i} className="sticker bg-white border-2 border-dashed border-slate-300 rounded-2xl print:rounded-none p-4 flex flex-col items-center text-center">
+              <div key={i} className="sticker bg-white text-night border-2 border-dashed border-slate-300 rounded-2xl print:rounded-none p-4 flex flex-col items-center text-center">
                 <div className="flex items-center gap-1.5"><Logo size={18} /><span className="text-xs font-bold">TraceBack<span className="text-primary">AI</span></span></div>
                 <QR value={qrUrl(v.qr_token)} size={120} className="mt-2" />
                 <p className="font-bold mt-2 leading-tight">Found this? Scan me</p>
-                <p className="text-xs text-slate mt-0.5">No login needed · BMSCE</p>
-                <p className="text-[11px] text-slate mt-1 truncate max-w-full">{v.name}</p>
+                <p className="text-xs text-steel mt-0.5">No login needed · BMSCE</p>
+                <p className="text-[11px] text-steel mt-1 truncate max-w-full">{v.name}</p>
               </div>
             ))}
           </div>

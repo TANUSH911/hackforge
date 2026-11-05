@@ -23,7 +23,7 @@ export function ClaimList() {
           <ul className="space-y-3">
             {list.map(c => (
               <li key={c.id}>
-                <button className="card p-4 w-full text-left flex items-center gap-4 hover:border-sky-300 transition" onClick={() => go(`/guard/claims/${c.id}`)}>
+                <button className="card p-4 w-full text-left flex items-center gap-4 hover:border-primary/60 transition" onClick={() => go(`/guard/claims/${c.id}`)}>
                   <CatIcon cat={c.item.category} />
                   <div className="flex-1 min-w-0">
                     <p className="font-semibold">{c.item.title} <span className="text-slate font-normal">· #{c.item.id}</span></p>
@@ -144,7 +144,7 @@ export function ClaimReview({ params: [id] }) {
                   <p className="text-slate text-sm">{c.compare && c.compare.ai_source !== 'unavailable' ? `AI says same item: ${c.compare.same}. ${c.compare.reason}` : 'Compare by eye.'}</p>
                   <div className="grid grid-cols-2 gap-3 mt-3">
                     <figure><Photo kind="found" id={it.id} has={it.has_photo} alt="Found item" className="w-full aspect-square" /><figcaption className="text-sm text-slate mt-1 text-center">{t('found_item')}</figcaption></figure>
-                    <figure>{c.vault_item?.has_photo ? <Photo kind="vault" id={c.vault_item.id} alt="Claimant's Vault photo" className="w-full aspect-square" /> : <div className="w-full aspect-square rounded-xl bg-slate-100 grid place-items-center text-slate text-sm text-center p-3">No Vault photo from claimant</div>}<figcaption className="text-sm text-slate mt-1 text-center">Claimant's Vault photo</figcaption></figure>
+                    <figure>{c.vault_item?.has_photo ? <Photo kind="vault" id={c.vault_item.id} alt="Claimant's Vault photo" className="w-full aspect-square" /> : <div className="w-full aspect-square rounded-xl bg-white/5 grid place-items-center text-slate text-sm text-center p-3">No Vault photo from claimant</div>}<figcaption className="text-sm text-slate mt-1 text-center">Claimant's Vault photo</figcaption></figure>
                   </div>
                 </div>
                 <button className="text-primary font-semibold min-h-10" onClick={() => go(`/guard/item/${it.id}`)}>Open item and custody log</button>
@@ -152,12 +152,12 @@ export function ClaimReview({ params: [id] }) {
             </div>
 
             {c.status === 'pending' && (
-              <div className="fixed bottom-0 inset-x-0 bg-white/95 backdrop-blur border-t border-line p-3 sm:p-4 z-20">
+              <div className="fixed bottom-0 inset-x-0 bg-night/85 backdrop-blur-md border-t border-line p-3 sm:p-4 z-20">
                 <div className="max-w-6xl mx-auto">
                   {rejecting && <input className="input mb-3" autoFocus placeholder="Reason (optional), e.g. answers don't match the sticker" value={reason} onChange={e => setReason(e.target.value)} />}
                   <div className="grid grid-cols-2 gap-3">
                     {rejecting
-                      ? <><button className="btn btn-ghost btn-lg" onClick={() => setRejecting(false)}>Cancel</button><button className="btn btn-lg bg-bad text-white" disabled={!!busy} onClick={() => decide('reject')}>{busy ? '…' : t('reject')}</button></>
+                      ? <><button className="btn btn-ghost btn-lg" onClick={() => setRejecting(false)}>Cancel</button><button className="btn btn-lg bg-bad text-night" disabled={!!busy} onClick={() => decide('reject')}>{busy ? '…' : t('reject')}</button></>
                       : <><button className="btn btn-bad btn-lg" disabled={!!busy} onClick={() => setRejecting(true)}><Icon name="x" />{t('reject')}</button><button className="btn btn-ok btn-lg" disabled={!!busy} onClick={() => decide('approve')}><Icon name="check" />{busy === 'approve' ? '…' : t('approve')}</button></>}
                   </div>
                 </div>

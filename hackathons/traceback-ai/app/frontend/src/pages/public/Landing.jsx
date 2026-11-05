@@ -10,7 +10,7 @@ const STEPS = [
 
 export default function Landing({ user }) {
   return (
-    <div className="min-h-screen bg-white">
+    <div className="min-h-screen">
       <header className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center gap-3">
         <Brand /><DemoBadge /><div className="flex-1" />
         {user
@@ -63,7 +63,7 @@ export default function Landing({ user }) {
           <div className="grid md:grid-cols-3 gap-5 mt-8">
             {STEPS.map(([icon, title, text], i) => (
               <div key={title} className="card p-6">
-                <div className="flex items-center gap-3"><span className="w-11 h-11 rounded-xl bg-primary text-white grid place-items-center"><Icon name={icon} /></span><span className="text-sm font-bold text-slate">STEP {i + 1}</span></div>
+                <div className="flex items-center gap-3"><span className="w-11 h-11 rounded-xl bg-primary text-night grid place-items-center"><Icon name={icon} /></span><span className="text-sm font-bold text-slate">STEP {i + 1}</span></div>
                 <h3 className="font-semibold text-lg mt-4">{title}</h3>
                 <p className="text-ink2 mt-1.5">{text}</p>
               </div>

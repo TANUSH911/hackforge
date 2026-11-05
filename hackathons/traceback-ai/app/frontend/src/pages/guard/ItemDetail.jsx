@@ -8,20 +8,20 @@ import { Async, Badge, Notice, PageHead, Photo, StatusBadge, scoreTone } from '.
 
 export const ACTION = {
   logged: ['Logged', 'camera', 'bg-primary'], dropoff_confirmed: ['Received at desk', 'inbox', 'bg-primary'],
-  claim_submitted: ['Claim submitted', 'file', 'bg-slate-500'], claim_approved: ['Claim approved', 'check', 'bg-ok'],
+  claim_submitted: ['Claim submitted', 'file', 'bg-slate'], claim_approved: ['Claim approved', 'check', 'bg-ok'],
   claim_rejected: ['Claim rejected', 'x', 'bg-bad'], handed_over: ['Handed over', 'gift', 'bg-ok'],
   user_flagged: ['Claimant flagged', 'flag', 'bg-bad'], expired: ['Expired', 'clock', 'bg-warn'],
-  donated: ['Donated', 'gift', 'bg-slate-500'], disposed: ['Disposed', 'trash', 'bg-slate-500'],
+  donated: ['Donated', 'gift', 'bg-slate'], disposed: ['Disposed', 'trash', 'bg-slate'],
 }
 
 export function Timeline({ events }) {
   return (
     <ol className="relative ml-4 border-l-2 border-line space-y-5 py-1">
       {events.map(e => {
-        const [label, icon, bg] = ACTION[e.action] || [e.action, 'list', 'bg-slate-500']
+        const [label, icon, bg] = ACTION[e.action] || [e.action, 'list', 'bg-slate']
         return (
           <li key={e.id} className="pl-7 relative fade">
-            <span className={`absolute -left-[15px] top-0 w-7 h-7 rounded-full ${bg} text-white grid place-items-center ring-4 ring-white`}><Icon name={icon} size={14} stroke={2.4} /></span>
+            <span className={`absolute -left-[15px] top-0 w-7 h-7 rounded-full ${bg} text-night grid place-items-center ring-4 ring-night`}><Icon name={icon} size={14} stroke={2.4} /></span>
             <p className="font-semibold leading-tight">{label}</p>
             <p className="text-ink2 text-[15px]">{e.note}</p>
             <p className="text-sm text-slate">{e.actor_name}{e.actor_role ? ` (${e.actor_role})` : ''} · {fmtDateTime(e.created_at)}</p>

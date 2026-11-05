@@ -29,11 +29,11 @@ export default function Audit() {
                 <thead className="text-sm text-slate border-b border-line"><tr><th className="p-3 pl-4 font-semibold">When</th><th className="p-3 font-semibold">Action</th><th className="p-3 font-semibold">Item</th><th className="p-3 font-semibold">By</th><th className="p-3 font-semibold">Note</th></tr></thead>
                 <tbody className="divide-y divide-line text-[15px]">
                   {rows.map(e => {
-                    const [label, icon, bg] = ACTION[e.action] || [e.action, 'list', 'bg-slate-500']
+                    const [label, icon, bg] = ACTION[e.action] || [e.action, 'list', 'bg-slate']
                     return (
-                      <tr key={e.id} className="hover:bg-slate-50">
+                      <tr key={e.id} className="hover:bg-white/5">
                         <td className="p-3 pl-4 whitespace-nowrap text-slate tabular">{fmtDateTime(e.created_at)}</td>
-                        <td className="p-3 whitespace-nowrap"><span className="inline-flex items-center gap-2 font-semibold"><span className={`w-6 h-6 rounded-full ${bg} text-white grid place-items-center`}><Icon name={icon} size={12} stroke={2.4} /></span>{label}</span></td>
+                        <td className="p-3 whitespace-nowrap"><span className="inline-flex items-center gap-2 font-semibold"><span className={`w-6 h-6 rounded-full ${bg} text-night grid place-items-center`}><Icon name={icon} size={12} stroke={2.4} /></span>{label}</span></td>
                         <td className="p-3"><button className="text-primary font-semibold" onClick={() => go(`/guard/item/${e.item_id}`)}>{e.item_title} #{e.item_id}</button></td>
                         <td className="p-3 whitespace-nowrap">{e.actor_name}{e.actor_role && <span className="text-slate text-sm"> · {e.actor_role}</span>}</td>
                         <td className="p-3 text-ink2">{e.note}</td>

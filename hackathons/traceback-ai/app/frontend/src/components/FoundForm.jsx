@@ -82,7 +82,7 @@ export default function FoundForm({ t, idCard = false, student = false, onSaved 
         <input ref={fileRef} type="file" accept="image/*" capture="environment" className="hidden" onChange={e => pick(e.target.files[0])} />
         {preview ? (
           <div className="flex gap-4 items-center">
-            <img src={preview} alt="Item photo" className="w-28 h-28 sm:w-36 sm:h-36 rounded-xl object-cover bg-slate-100" />
+            <img src={preview} alt="Item photo" className="w-28 h-28 sm:w-36 sm:h-36 rounded-xl object-cover bg-white/5" />
             <div className="flex-1 min-w-0 space-y-3">
               {ai?.state === 'loading' && <p className="flex items-center gap-2 font-semibold text-primary"><span className="w-4 h-4 rounded-full border-2 border-primary border-t-transparent animate-spin" />{t('ai_reading')}</p>}
               {ai?.state === 'done' && <div><p className="flex items-center gap-2 font-semibold text-primary-dark"><Icon name="sparkle" size={18} className="shrink-0" />{t('ai_filled')}</p><p className="text-xs font-semibold text-slate mt-0.5">{AI_SOURCE[ai.source] || ai.source}</p></div>}
@@ -91,8 +91,8 @@ export default function FoundForm({ t, idCard = false, student = false, onSaved 
             </div>
           </div>
         ) : (
-          <button type="button" onClick={() => fileRef.current.click()} className="w-full rounded-2xl border-2 border-dashed border-sky-300 bg-primary-soft/50 hover:bg-primary-soft py-10 flex flex-col items-center gap-2 text-primary-dark transition">
-            <span className="w-16 h-16 rounded-2xl bg-primary text-white grid place-items-center"><Icon name="camera" size={30} /></span>
+          <button type="button" onClick={() => fileRef.current.click()} className="w-full rounded-2xl border-2 border-dashed border-primary/50 bg-primary-soft/50 hover:bg-primary-soft py-10 flex flex-col items-center gap-2 text-primary-dark transition">
+            <span className="w-16 h-16 rounded-2xl bg-primary text-night grid place-items-center"><Icon name="camera" size={30} /></span>
             <span className="text-xl font-bold mt-2">{t('take_photo')}</span>
             <span className="text-slate">{idCard ? 'Optional. Lets AI read the USN.' : t('photo_hint')}</span>
           </button>
@@ -108,7 +108,7 @@ export default function FoundForm({ t, idCard = false, student = false, onSaved 
             <div className="grid grid-cols-3 sm:grid-cols-5 gap-2">
               {CATEGORIES.map(c => (
                 <button type="button" key={c.key} onClick={() => { set('category', c.key); if (!f.title || f.title === CAT_LABEL[f.category]) set('title', CAT_LABEL[c.key]) }} aria-pressed={f.category === c.key}
-                  className={`flex flex-col items-center justify-center gap-1 rounded-xl border min-h-[76px] px-1 text-sm font-semibold transition ${f.category === c.key ? 'border-primary bg-primary-soft text-primary-dark ring-2 ring-primary/20' : 'border-line bg-white text-ink2 hover:border-sky-300'}`}>
+                  className={`flex flex-col items-center justify-center gap-1 rounded-xl border min-h-[76px] px-1 text-sm font-semibold transition ${f.category === c.key ? 'border-primary bg-primary-soft text-primary-dark ring-2 ring-primary/20' : 'border-line bg-white/5 text-ink2 hover:border-primary/60'}`}>
                   <Icon name={c.key} size={22} /><span className="text-center leading-tight">{t('cat_' + c.key)}</span>
                 </button>
               ))}

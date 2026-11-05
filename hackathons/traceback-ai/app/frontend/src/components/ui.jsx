@@ -37,7 +37,7 @@ export function Async({ q, children, empty, rows, h }) {
   return children(q.data)
 }
 
-const TONES = { blue: 'bg-primary-soft text-primary-dark', green: 'bg-ok-soft text-ok', amber: 'bg-warn-soft text-warn', red: 'bg-bad-soft text-bad', gray: 'bg-slate-100 text-ink2', dark: 'bg-ink text-white' }
+const TONES = { blue: 'bg-primary-soft text-primary-dark', green: 'bg-ok-soft text-ok', amber: 'bg-warn-soft text-warn', red: 'bg-bad-soft text-bad', gray: 'bg-white/5 text-ink2', dark: 'bg-ink text-night' }
 export const Badge = ({ tone = 'gray', children, className = '' }) => <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-sm font-semibold whitespace-nowrap ${TONES[tone]} ${className}`}>{children}</span>
 
 const ITEM_STATUS = { at_desk: ['At desk', 'blue'], awaiting_dropoff: ['Awaiting drop-off', 'amber'], reserved: ['Reserved', 'dark'], returned: ['Returned', 'green'], expired: ['Expired', 'red'], donated: ['Donated', 'gray'], disposed: ['Disposed', 'gray'] }
@@ -58,7 +58,8 @@ export function PageHead({ title, sub, back, action }) {
       {back && <button className="text-primary font-semibold inline-flex items-center gap-1 mb-3 min-h-10" onClick={() => (typeof back === 'string' ? go(back) : history.back())}><Icon name="back" size={18} /> Back</button>}
       <div className="flex items-start justify-between gap-4 flex-wrap">
         <div>
-          <h1 className="text-[26px] sm:text-3xl font-bold tracking-tight leading-tight">{title}</h1>
+          <span className="block w-10 h-1 rounded-full bg-primary mb-3" aria-hidden="true" />
+          <h1 className="text-[26px] sm:text-3xl tracking-tight leading-tight">{title}</h1>
           {sub && <p className="text-slate mt-1.5 max-w-2xl">{sub}</p>}
         </div>
         {action}
@@ -76,7 +77,7 @@ export const Field = ({ label, hint, children, htmlFor }) => (
 )
 
 export const Notice = ({ tone = 'blue', icon = 'shield', children }) => {
-  const c = { blue: 'bg-primary-soft text-primary-dark border-sky-200', amber: 'bg-warn-soft text-warn border-amber-200', red: 'bg-bad-soft text-bad border-red-200', green: 'bg-ok-soft text-ok border-green-200' }[tone]
+  const c = { blue: 'bg-primary-soft text-primary-dark border-primary/30', amber: 'bg-warn-soft text-warn border-warn/30', red: 'bg-bad-soft text-bad border-bad/30', green: 'bg-ok-soft text-ok border-ok/30' }[tone]
   return <div className={`flex gap-3 items-start rounded-xl border p-4 ${c}`}><Icon name={icon} className="mt-0.5 shrink-0" /><div className="min-w-0">{children}</div></div>
 }
 
@@ -91,13 +92,13 @@ export function Photo({ kind, id, alt, className = '', has = true }) {
     return () => { alive = false; if (url?.startsWith('blob:')) URL.revokeObjectURL(url) }
   }, [kind, id, has])
   if (s.loading) return <div className={`skel ${className}`} />
-  if (!s.url) return <div className={`bg-slate-100 text-slate grid place-items-center text-sm rounded-xl ${className}`}>No photo</div>
-  return <img src={s.url} alt={alt} className={`object-cover bg-slate-100 rounded-xl ${className}`} />
+  if (!s.url) return <div className={`bg-white/5 text-slate grid place-items-center text-sm rounded-xl ${className}`}>No photo</div>
+  return <img src={s.url} alt={alt} className={`object-cover bg-white/5 rounded-xl ${className}`} />
 }
 
 export function QR({ value, size = 160, className = '' }) {
   const [src, setSrc] = useState(null)
-  useEffect(() => { QRCode.toDataURL(value, { width: size * 2, margin: 1, color: { dark: '#0f172a', light: '#ffffff' } }).then(setSrc) }, [value, size])
+  useEffect(() => { QRCode.toDataURL(value, { width: size * 2, margin: 1, color: { dark: '#161616', light: '#ffffff' } }).then(setSrc) }, [value, size])
   return src ? <img src={src} width={size} height={size} alt="QR code" className={className} /> : <div className="skel" style={{ width: size, height: size }} />
 }
 
@@ -112,14 +113,14 @@ export function ScoreRing({ score, size = 168 }) {
     raf = requestAnimationFrame(step)
     return () => cancelAnimationFrame(raf)
   }, [score])
-  const color = score >= 75 ? '#15803d' : score >= 40 ? '#d97706' : '#dc2626'
+  const color = score >= 75 ? 'stroke-ok' : score >= 40 ? 'stroke-warn' : 'stroke-bad'
   const r = 70, C = 2 * Math.PI * r
   return (
     <svg width={size} height={size} viewBox="0 0 168 168" role="img" aria-label={`Score ${score} out of 100`}>
-      <circle cx="84" cy="84" r={r} fill="none" stroke="#e2e8f0" strokeWidth="14" />
-      <circle cx="84" cy="84" r={r} fill="none" stroke={color} strokeWidth="14" strokeLinecap="round" strokeDasharray={C} strokeDashoffset={C * (1 - n / 100)} transform="rotate(-90 84 84)" />
-      <text x="84" y="92" textAnchor="middle" fontSize="48" fontWeight="700" fill="#0f172a" className="tabular">{score == null ? '–' : n}</text>
-      <text x="84" y="116" textAnchor="middle" fontSize="13" fill="#64748b">out of 100</text>
+      <circle cx="84" cy="84" r={r} fill="none" className="stroke-line" strokeWidth="14" />
+      <circle cx="84" cy="84" r={r} fill="none" className={color} strokeWidth="14" strokeLinecap="round" strokeDasharray={C} strokeDashoffset={C * (1 - n / 100)} transform="rotate(-90 84 84)" />
+      <text x="84" y="92" textAnchor="middle" fontSize="48" fontWeight="700" className="tabular fill-ink">{score == null ? '–' : n}</text>
+      <text x="84" y="116" textAnchor="middle" fontSize="13" className="fill-slate">out of 100</text>
     </svg>
   )
 }
