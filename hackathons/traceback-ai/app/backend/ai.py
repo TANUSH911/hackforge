@@ -8,7 +8,7 @@ or GEMINI_API_KEY + GEMINI_MODEL (free at aistudio.google.com). If both keys are
 import hashlib, json, logging, os, sqlite3, time
 
 DEFAULT_MODEL = "gemini-3.5-flash-lite"
-CLAUDE_DEFAULT_MODEL = "claude-opus-5-5"
+CLAUDE_DEFAULT_MODEL = "claude-haiku-5-5"
 log = logging.getLogger("traceback.ai")
 COOL_OFF_SECONDS = 60
 _skip_until = 0  # after a failure, don't make the next users wait 30 s for the same failure
