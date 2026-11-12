@@ -7,7 +7,7 @@ from unittest import mock
 
 TEMP_DIR = tempfile.TemporaryDirectory()
 os.environ["DB_PATH"] = str(Path(TEMP_DIR.name) / "test.db")
-os.environ["GEMINI_API_KEY"] = ""  # set (not removed) so a key in backend/.env can't override it
+os.environ["ANTHROPIC_API_KEY"] = os.environ["GEMINI_API_KEY"] = ""  # set (not removed) so a key in backend/.env can't override it
 os.environ.pop("RESEED", None)
 
 BACKEND = Path(__file__).parent.parent
@@ -488,6 +488,20 @@ class TestAiSafety(ApiTest):
             self.assertIsNone(ai._gemini("p", [], []))
             self.assertIsNone(ai._gemini("p", [], []))
         self.assertEqual(len(calls), 2)  # one try + one retry, then the second request skips Gemini
+
+    def test_claude_is_used_when_its_key_is_set(self):
+        sent = {}
+        class FakeClient:
+            def __init__(self, **options): self.messages = self
+            def create(self, **request):
+                sent.update(request)
+                blocks = [mock.Mock(type="thinking"), mock.Mock(type="text", text='```json\n{"title": "Phone"}\n```')]
+                return mock.Mock(content=blocks)
+        with mock.patch.dict(os.environ, {"ANTHROPIC_API_KEY": "fake"}), mock.patch("anthropic.Anthropic", FakeClient), \
+                mock.patch.object(ai, "_skip_until", 0):
+            self.assertEqual(ai._gemini("p", ["words"], [PHONE_PNG]), {"title": "Phone"})
+        self.assertEqual([part["type"] for part in sent["messages"][0]["content"]], ["text", "image", "text"])
+        self.assertEqual(sent["messages"][0]["content"][1]["source"]["media_type"], "image/png")
 
     def test_no_write_lock_is_held_during_any_ai_call(self):
         """A fake Gemini writes through a second connection with no patience: it fails if the request holds a lock."""

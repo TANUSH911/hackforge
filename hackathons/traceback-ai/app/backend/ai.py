@@ -1,12 +1,14 @@
-"""All AI calls go through ask_json(). Order: demo cache -> Gemini (15s timeout, 1 retry) -> None.
+"""All AI calls go through ask_json(). Order: demo cache -> Claude or Gemini (15s timeout, 1 retry) -> None.
 On None the caller must fall back honestly (manual choice / "couldn't check automatically"),
 never invent a result.
 
-Env: GEMINI_API_KEY (free at aistudio.google.com), GEMINI_MODEL (read on every call, so main.py can load .env first).
+Env (read on every call, so main.py can load .env first): ANTHROPIC_API_KEY + CLAUDE_MODEL (paid, console.anthropic.com),
+or GEMINI_API_KEY + GEMINI_MODEL (free at aistudio.google.com). If both keys are set, Claude is used.
 """
 import hashlib, json, logging, os, sqlite3, time
 
 DEFAULT_MODEL = "gemini-3.5-flash-lite"
+CLAUDE_DEFAULT_MODEL = "claude-opus-5-5"
 log = logging.getLogger("traceback.ai")
 COOL_OFF_SECONDS = 60
 _skip_until = 0  # after a failure, don't make the next users wait 30 s for the same failure
@@ -33,17 +35,34 @@ def _call_gemini(key, prompt, texts, images):
     return json.loads(r.text)
 
 
+def _call_claude(key, prompt, texts, images):
+    import anthropic, base64
+    client = anthropic.Anthropic(api_key=key, timeout=15.0, max_retries=0)  # _gemini() below already retries once
+    # Same order as Gemini: prompt, photos, then the quoted texts.
+    content = [{"type": "text", "text": prompt}]
+    content += [{"type": "image", "source": {"type": "base64", "media_type": _mime(b),
+                                             "data": base64.standard_b64encode(b).decode()}} for b in images]
+    content += [{"type": "text", "text": t} for t in texts if t]
+    r = client.messages.create(model=os.environ.get("CLAUDE_MODEL", CLAUDE_DEFAULT_MODEL), max_tokens=16000,
+                               output_config={"effort": "low"}, messages=[{"role": "user", "content": content}])
+    text = "".join(block.text for block in r.content if block.type == "text")
+    return json.loads(text[text.find("{"):text.rfind("}") + 1])  # Claude may wrap the JSON in a code fence
+
+
+# shortcut: the live-AI source is still stored as "gemini" (the DB CHECK allows only that word) even when Claude
+# answered; the screen says "Live AI". Rename it when the schema is next rebuilt.
 def _gemini(prompt, texts, images):
     global _skip_until
-    key = os.environ.get("GEMINI_API_KEY")
+    claude_key = os.environ.get("ANTHROPIC_API_KEY")
+    key = claude_key or os.environ.get("GEMINI_API_KEY")
     if not key or time.time() < _skip_until:
         return None
     for _ in range(2):  # one retry
         try:
-            return _call_gemini(key, prompt, texts, images)
+            return (_call_claude if claude_key else _call_gemini)(key, prompt, texts, images)
         except Exception as error:
             # Type and code only: an SDK error message could repeat request details.
-            log.warning("Gemini call failed: %s %s", type(error).__name__, getattr(error, "code", ""))
+            log.warning("AI call failed: %s %s", type(error).__name__, getattr(error, "code", ""))
     _skip_until = time.time() + COOL_OFF_SECONDS
     return None
 

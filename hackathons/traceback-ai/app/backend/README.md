@@ -19,10 +19,11 @@ The database (`db/app.db`) is created and seeded on the first start.
 
 ## Live AI (optional)
 
-The scripted demo works with no key. For live Gemini answers:
+The scripted demo works with no key. For live answers from Gemini (free) or Claude (paid per use):
 
 ```bash
-cp .env.example .env     # then put your free key from aistudio.google.com in GEMINI_API_KEY
+cp .env.example .env     # then put your free key from aistudio.google.com in GEMINI_API_KEY,
+                         # or a Claude key from console.anthropic.com in ANTHROPIC_API_KEY (Claude wins if both are set)
 ```
 
 `main.py` loads `.env` on start. Never commit it. To check that the key and model work:
@@ -63,7 +64,7 @@ Both use a temp database and no API key.
 | `core.py` | DB connection, login check (`require`), JSON shapes, upload check, `notify`, `add_event` |
 | `logic.py` | Expiry, matching, questions, scoring, serial match, ID-card routing |
 | `routes/` | One file per area of the contract |
-| `ai.py` | The only place that calls Gemini: cache, then Gemini, then `(None, None)` |
+| `ai.py` | The only place that calls the AI: cache, then Claude or Gemini, then `(None, None)` |
 | `prompts.py` | Every AI prompt, input builder and answer check |
 
 ## How the database stays unlocked

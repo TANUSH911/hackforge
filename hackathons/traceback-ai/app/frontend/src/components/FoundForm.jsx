@@ -121,7 +121,7 @@ export default function FoundForm({ t, idCard = false, student = false, onSaved 
               <input className={cls('usn') + ' uppercase tracking-wider'} placeholder="1BM23CS024" name="usn" value={f.usn} onChange={e => set('usn', e.target.value.toUpperCase())} />
               <button type="button" className="btn btn-soft shrink-0" onClick={readUsn} disabled={ai?.state === 'loading'}><Icon name="sparkle" size={18} />{t('read_ai')}</button>
             </div>
-            <p className="text-sm text-slate mt-1.5">"Read with AI" sends the card photo to Gemini. Typing the USN keeps it on our server.</p>
+            <p className="text-sm text-slate mt-1.5">"Read with AI" sends the card photo to the AI service (Claude or Gemini). Typing the USN keeps it on our server.</p>
           </Field>
         ) : (
           <>

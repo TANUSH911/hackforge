@@ -68,7 +68,7 @@ export async function resizeImage(file, max = 1024) {
 }
 
 export const AI_SOURCE = {
-  gemini: 'Gemini AI',
+  gemini: 'Live AI',
   cache: 'Saved answer (demo ones are pre-written)',
   fallback: 'Basic match (AI offline)',
   unavailable: 'AI offline',

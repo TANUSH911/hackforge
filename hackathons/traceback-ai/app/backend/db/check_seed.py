@@ -6,7 +6,8 @@ import json, os, sqlite3, struct, sys, tempfile, zlib
 from datetime import datetime, timezone
 from pathlib import Path
 
-os.environ.pop("GEMINI_API_KEY", None)  # a cache miss must fail here, not call Gemini
+os.environ.pop("GEMINI_API_KEY", None)  # a cache miss must fail here, not call the AI
+os.environ.pop("ANTHROPIC_API_KEY", None)
 temp_dir = tempfile.TemporaryDirectory()
 os.environ["DB_PATH"] = str(Path(temp_dir.name) / "check.db")
 
