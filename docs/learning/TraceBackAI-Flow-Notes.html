@@ -1,0 +1,348 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>TraceBackAI · Flow notes</title>
+<style>
+@page { size: A4; margin: 0 }
+* { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact }
+:root { --fe:#B58863; --fe-soft:#F4E9DF; --be:#10232A; --be-soft:#DDE7EA; --db:#3D4D55; --db-soft:#E6E3E1; --ink:#161616; --mut:#5d6468; --line:#d9d2cc; --paper:#FBF8F5 }
+body { margin:0; font:10.4pt/1.45 -apple-system,"Helvetica Neue",Arial,sans-serif; color:var(--ink); background:#fff }
+.page { width:210mm; height:297mm; padding:15mm 16mm 13mm; page-break-after:always; position:relative; overflow:hidden; background:var(--paper) }
+.page::after { content:"TraceBackAI · Flow notes · " attr(data-n); position:absolute; bottom:6mm; right:16mm; font-size:8pt; color:var(--mut) }
+h1,h2,h3 { font-family:"Avenir Next","Helvetica Neue",Arial,sans-serif; margin:0 }
+h1 { font-size:27pt; line-height:1.1; text-transform:uppercase; letter-spacing:.01em; font-weight:800 }
+h2 { font-size:17pt; text-transform:uppercase; font-weight:800; margin-bottom:2mm }
+h2::before { content:""; display:block; width:12mm; height:1.3mm; border-radius:1mm; background:var(--fe); margin-bottom:2.5mm }
+h3 { font-size:11.5pt; margin:4.5mm 0 1.5mm }
+p { margin:0 0 2mm } .lead { color:var(--mut); font-size:10.6pt; max-width:165mm }
+code, .chip { font-family:"SF Mono",Menlo,Consolas,monospace; font-size:8.6pt }
+code { background:#ece6e0; padding:.2mm 1.2mm; border-radius:1mm }
+.chip { display:inline-block; padding:.7mm 2mm; border-radius:1.4mm; font-weight:600; white-space:nowrap; margin:0 .6mm .8mm 0 }
+.fe { background:var(--fe); color:#161616 } .be { background:var(--be); color:#fff } .db { background:var(--db); color:#fff }
+.out { background:#fff; border:1px solid var(--ink); color:var(--ink) }
+.steps { margin-top:2mm }
+.step { display:grid; grid-template-columns:8mm 1fr; gap:2.5mm; padding:1.6mm 0; border-bottom:1px solid var(--line); break-inside:avoid }
+.step:last-child { border-bottom:0 }
+.n { width:7mm; height:7mm; border-radius:50%; background:var(--ink); color:#fff; font-weight:700; font-size:9pt; display:grid; place-items:center; margin-top:.3mm }
+.step p { margin:0 } .step b { font-weight:700 }
+.box { background:#fff; border:1px solid var(--line); border-radius:3mm; padding:3.5mm 4mm }
+.note { border-left:1.3mm solid var(--fe); background:var(--fe-soft); border-radius:0 2mm 2mm 0; padding:2.5mm 3.5mm; margin:3mm 0 }
+.note.t { border-color:var(--be); background:var(--be-soft) }
+.two { display:grid; grid-template-columns:1fr 1fr; gap:5mm } .cols { display:grid; gap:4mm }
+.legend span { margin-right:4mm; font-size:9pt } .legend .chip { margin-right:1.5mm }
+table { width:100%; border-collapse:collapse; font-size:9.3pt } th { text-align:left; font-size:8pt; text-transform:uppercase; letter-spacing:.08em; color:var(--mut); padding:1.5mm 2mm; border-bottom:1.5px solid var(--ink) }
+td { padding:1.3mm 2mm; border-bottom:1px solid var(--line); vertical-align:top }
+tr:last-child td { border-bottom:0 }
+.chain { display:flex; align-items:stretch; gap:0; margin:3mm 0 }
+.chain .lnk { flex:1; border-radius:2.5mm; padding:2.6mm 2.6mm; font-size:8.7pt; line-height:1.3 }
+.chain .lnk b { display:block; font-family:"SF Mono",Menlo,monospace; font-size:8.6pt; margin-bottom:1mm }
+.chain .ar { align-self:center; padding:0 1.3mm; font-size:14pt; color:var(--mut) }
+.lnk.fe { background:var(--fe-soft); border:1.5px solid var(--fe); color:var(--ink) } .lnk.be { background:var(--be-soft); border:1.5px solid var(--be); color:var(--ink) } .lnk.db { background:var(--db-soft); border:1.5px solid var(--db); color:var(--ink) }
+.tbl { background:#fff; border:1.5px solid var(--db); border-radius:2.5mm; overflow:hidden; font-size:8.8pt }
+.tbl h4 { margin:0; background:var(--db); color:#fff; padding:1.6mm 3mm; font:700 9pt "SF Mono",Menlo,monospace }
+.tbl div { padding:2mm 3mm } .tbl i { color:var(--mut); font-style:normal }
+.shot { border:1px solid var(--line); border-radius:3mm; display:block; box-shadow:0 2mm 5mm rgb(0 0 0 / .12) }
+.cap { font-size:8.3pt; color:var(--mut); margin-top:1.5mm }
+.cover { background:linear-gradient(160deg,#10232A,#161616 60%,#1C2326); color:#EDE3DC }
+.cover .lead { color:#D3C3B9 } .cover::after { color:#A79E9C }
+.tag { font-size:8.5pt; font-weight:700; letter-spacing:.14em; text-transform:uppercase; color:var(--fe) }
+.q { margin:0 0 2.2mm } .q b { display:block }
+</style></head><body>
+
+<!-- 1 -->
+<section class="page cover" data-n="1"><div class="fit">
+  <p class="tag">TraceBackAI · learning notes</p>
+  <h1 style="margin-top:4mm">How an item travels<br>through the code</h1>
+  <p class="lead" style="margin-top:5mm">This note follows one item from start to end: someone uploads a photo and details of an item that was found, and the owner then finds it by describing what they lost. For every step it names the file that runs, the file it hands over to next, and where the data is saved.</p>
+
+  <svg viewBox="0 0 680 330" style="width:100%;margin-top:9mm" font-family="-apple-system,Helvetica Neue,Arial" role="img" aria-label="Browser talks to the server, the server talks to the database file">
+    <defs><marker id="a" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="#D3C3B9"/></marker></defs>
+    <rect x="0" y="20" width="196" height="250" rx="14" fill="#B58863"/>
+    <text x="18" y="50" font-size="11" font-weight="700" fill="#161616" letter-spacing="1.5">1 · THE BROWSER</text>
+    <text x="18" y="76" font-size="17" font-weight="800" fill="#161616">Frontend (React)</text>
+    <text x="18" y="97" font-size="11" fill="#161616">The screens you click on.</text>
+    <g font-family="Menlo,monospace" font-size="10.5" fill="#161616"><text x="18" y="128">index.html</text><text x="18" y="146">src/main.jsx</text><text x="18" y="164">src/App.jsx</text><text x="18" y="182">src/pages/...</text><text x="18" y="200">src/components/...</text><text x="18" y="218">src/lib.js</text><text x="18" y="236">src/api.js</text></g>
+    <text x="18" y="258" font-size="10" fill="#161616">Runs on port 5181 to 5184</text>
+
+    <rect x="242" y="20" width="196" height="250" rx="14" fill="#EDE3DC"/>
+    <text x="260" y="50" font-size="11" font-weight="700" fill="#10232A" letter-spacing="1.5">2 · THE SERVER</text>
+    <text x="260" y="76" font-size="17" font-weight="800" fill="#10232A">Backend (FastAPI)</text>
+    <text x="260" y="97" font-size="11" fill="#10232A">Checks, rules and AI.</text>
+    <g font-family="Menlo,monospace" font-size="10.5" fill="#10232A"><text x="260" y="128">main.py</text><text x="260" y="146">routes/found.py</text><text x="260" y="164">routes/lost.py</text><text x="260" y="182">routes/claims.py</text><text x="260" y="200">core.py</text><text x="260" y="218">logic.py</text><text x="260" y="236">ai.py</text></g>
+    <text x="260" y="258" font-size="10" fill="#10232A">Runs on port 8000</text>
+
+    <rect x="484" y="20" width="196" height="250" rx="14" fill="#3D4D55"/>
+    <text x="502" y="50" font-size="11" font-weight="700" fill="#EDE3DC" letter-spacing="1.5">3 · THE DATABASE</text>
+    <text x="502" y="76" font-size="17" font-weight="800" fill="#fff">SQLite file</text>
+    <text x="502" y="97" font-size="11" fill="#EDE3DC">Where everything is kept.</text>
+    <g font-family="Menlo,monospace" font-size="10.5" fill="#fff"><text x="502" y="128">db/app.db</text><text x="502" y="146">db/schema.sql</text><text x="502" y="164">db/seed.py</text></g>
+    <g font-size="10.5" fill="#EDE3DC"><text x="502" y="194">Tables used in this note:</text><text x="502" y="212">found_items, lost_reports,</text><text x="502" y="228">matches, notifications,</text><text x="502" y="244">events, claims, ai_cache</text></g>
+
+    <line x1="198" y1="120" x2="238" y2="120" stroke="#D3C3B9" stroke-width="2.5" marker-end="url(#a)"/>
+    <line x1="240" y1="170" x2="200" y2="170" stroke="#D3C3B9" stroke-width="2.5" marker-end="url(#a)"/>
+    <line x1="440" y1="120" x2="480" y2="120" stroke="#D3C3B9" stroke-width="2.5" marker-end="url(#a)"/>
+    <line x1="482" y1="170" x2="442" y2="170" stroke="#D3C3B9" stroke-width="2.5" marker-end="url(#a)"/>
+    <text x="219" y="300" font-size="10.5" fill="#D3C3B9" text-anchor="middle">request goes right,</text><text x="219" y="315" font-size="10.5" fill="#D3C3B9" text-anchor="middle">JSON answer comes back</text>
+    <text x="461" y="300" font-size="10.5" fill="#D3C3B9" text-anchor="middle">SQL goes right,</text><text x="461" y="315" font-size="10.5" fill="#D3C3B9" text-anchor="middle">rows come back</text>
+  </svg>
+
+  <div class="two" style="margin-top:8mm">
+    <div><p class="tag">Journey A · pages 3 and 4</p><p style="font-size:12pt;font-weight:700;margin-top:1.5mm">Upload a photo and details</p><p class="lead">A guard or a student logs an item that was found. It ends as one row in the <code style="background:#3D4D55;color:#fff">found_items</code> table.</p></div>
+    <div><p class="tag">Journey B · pages 5 and 6</p><p style="font-size:12pt;font-weight:700;margin-top:1.5mm">Find it by describing it</p><p class="lead">The owner writes what they lost. The server compares that text with the found items and sends an alert when one is similar.</p></div>
+  </div>
+  <p class="legend" style="margin-top:9mm;color:#D3C3B9"><span><span class="chip fe">bronze</span>a frontend file</span><span><span class="chip" style="background:#EDE3DC;color:#10232A">light</span>a backend file</span><span><span class="chip db">steel</span>the database</span></p>
+  <p style="font-size:8.5pt;color:#A79E9C;margin-top:2mm">All frontend paths start at <code style="background:#26343a;color:#EDE3DC">hackathons/traceback-ai/app/frontend/</code> and all backend paths at <code style="background:#26343a;color:#EDE3DC">hackathons/traceback-ai/app/backend/</code>.</p>
+</div></section>
+
+<!-- 2 -->
+<section class="page" data-n="2"><div class="fit">
+  <h2>Before the journeys: how any screen starts</h2>
+  <p class="lead">Every page of the website starts from the same four files. Learn this chain once, because both journeys begin with it.</p>
+  <div class="chain">
+    <div class="lnk fe"><b>index.html</b>An almost empty page. It has one empty box, <code>&lt;div id="root"&gt;</code>, and one script tag that loads main.jsx.</div><span class="ar">→</span>
+    <div class="lnk fe"><b>src/main.jsx</b>Four lines. It loads the styles (index.css) and puts the <code>App</code> component inside the root box.</div><span class="ar">→</span>
+    <div class="lnk fe"><b>src/App.jsx</b>The router. It reads the address bar, finds the matching line in its <code>ROUTES</code> list, and checks your role.</div><span class="ar">→</span>
+    <div class="lnk fe"><b>Layout.jsx + a page</b>Layout draws the top bar and menu. The page (for example <code>LogItem</code>) is drawn inside it.</div>
+  </div>
+
+  <h3>What "redirect" means in this project</h3>
+  <p>The browser never loads a new HTML file. To change screens, the code calls <code>go('/some/path')</code> from <span class="chip fe">src/lib.js</span>. That function changes the address bar with <code>history.pushState</code> and announces the change. <span class="chip fe">src/App.jsx</span> hears it, looks up the new address in <code>ROUTES</code>, and draws a different page component. So a "redirect" here is one function call and a re-draw, which is why it feels instant.</p>
+  <div class="note"><b>Two guards inside App.jsx.</b> If you are not logged in, it saves the address you wanted and sends you to <code>/login</code>. If you are logged in with the wrong role (a student opening a guard page), it shows "Not for your role" and does not draw the page.</div>
+
+  <h3>How any screen talks to the server</h3>
+  <p>No page calls the server by itself. Every call goes through one helper, and the server answers through the same path in reverse.</p>
+  <div class="chain">
+    <div class="lnk fe"><b>a page</b>Calls a named function such as <code>api.logFound(form)</code>.</div><span class="ar">→</span>
+    <div class="lnk fe"><b>src/api.js</b><code>req()</code> adds your login token as a header and sends the request with <code>fetch</code> to <code>localhost:8000/api/...</code></div><span class="ar">→</span>
+    <div class="lnk be"><b>main.py</b>Starts the server and passes each address to the right file in <code>routes/</code>.</div><span class="ar">→</span>
+    <div class="lnk be"><b>routes/*.py</b>One function per address. It uses <code>core.py</code> to check who you are and open the database.</div><span class="ar">→</span>
+    <div class="lnk db"><b>db/app.db</b>The route runs SQL. Rows are saved or read here.</div>
+  </div>
+  <div class="two">
+    <div class="box"><b>Who are you? (core.py)</b><p style="margin-top:1mm">Every route asks <code>current_user</code>. It reads the token from the request header and looks it up in the <code>sessions</code> table. No valid token means the answer is error 401 and api.js logs you out.</p></div>
+    <div class="box"><b>Opening the database (core.py)</b><p style="margin-top:1mm"><code>get_con</code> opens <code>app.db</code> for one request and closes it after. <code>write_tx</code> wraps every save, so either all the rows of a step are saved or none are.</p></div>
+  </div>
+
+  <h3>Where the token lives</h3>
+  <p>When you log in, <span class="chip fe">src/lib.js</span> saves two things in the browser's <code>localStorage</code>: <code>tb_token</code> (your login token) and <code>tb_user</code> (your name and role). They stay there after a refresh. Each port (5181 to 5184) has its own localStorage, which is why each role site keeps its own login.</p>
+  <div class="note t"><b>Reading the next pages.</b> Each numbered step shows the file that is running at that moment. The colour of the file label tells you the layer: <span class="chip fe">frontend</span> <span class="chip be">backend</span> <span class="chip db">database</span></div>
+</div></section>
+
+<!-- 3 -->
+<section class="page" data-n="3"><div class="fit">
+  <h2>Journey A · upload a photo and details</h2>
+  <p class="lead">Part 1: from opening the page to the form being filled in. Nothing is saved in the database yet, except one saved AI answer.</p>
+  <div style="display:grid;grid-template-columns:1fr 47mm;gap:6mm;margin-top:2mm">
+    <div class="steps">
+      <div class="step"><span class="n">1</span><div><span class="chip fe">src/App.jsx</span><p><b>The address picks the page.</b> A guard opens <code>/guard/log</code>, which App.jsx maps to <code>LogItem</code>. A student opens <code>/report/found</code>, which maps to <code>ReportFound</code>.</p></div></div>
+      <div class="step"><span class="n">2</span><div><span class="chip fe">pages/guard/LogItem.jsx</span><span class="chip fe">pages/student/ReportFound.jsx</span><p><b>Both pages show the same form.</b> Each one is a thin wrapper. The real form is one shared component, so the logic is written once.</p></div></div>
+      <div class="step"><span class="n">3</span><div><span class="chip fe">components/FoundForm.jsx</span><p><b>You pick or take a photo.</b> The hidden file input fires <code>pick(file)</code>. The form keeps its values in React state (<code>f</code>, <code>photo</code>, <code>preview</code>).</p></div></div>
+      <div class="step"><span class="n">4</span><div><span class="chip fe">src/lib.js</span><p><b>The photo is made smaller in the browser.</b> <code>resizeImage()</code> draws it on a canvas at 1024 px at most and saves it as a JPEG, so the upload stays under the server's 2 MB limit.</p></div></div>
+      <div class="step"><span class="n">5</span><div><span class="chip fe">src/api.js</span><span class="chip out">POST /api/found/extract</span><p><b>The photo goes to the server to be read.</b> <code>autofill()</code> packs the photo in a <code>FormData</code> and calls <code>api.extract</code>.</p></div></div>
+      <div class="step"><span class="n">6</span><div><span class="chip be">routes/found.py</span><span class="chip be">core.py</span><p><b>The server checks the file.</b> <code>extract()</code> calls <code>read_photo()</code>, which reads the first bytes to confirm it really is a JPEG, PNG or WEBP of 2 MB or less.</p></div></div>
+      <div class="step"><span class="n">7</span><div><span class="chip be">ai.py</span><span class="chip be">prompts.py</span><span class="chip db">ai_cache</span><p><b>The AI describes the photo.</b> <code>ask_json()</code> first looks for a saved answer in the <code>ai_cache</code> table. If there is none it asks Gemini, and saves the new answer. If Gemini is not available it returns nothing.</p></div></div>
+      <div class="step"><span class="n">8</span><div><span class="chip fe">components/FoundForm.jsx</span><p><b>The form fills itself.</b> Category, colour, brand and visible marks come back as JSON and are put into the form, highlighted as "Filled by AI". If the AI gave nothing, the form says so and you type them.</p></div></div>
+      <div class="step"><span class="n">9</span><div><span class="chip fe">components/FoundForm.jsx</span><p><b>You add what the AI cannot know.</b> The hidden details (for example the wallpaper), the serial number and the place where it was found.</p></div></div>
+    </div>
+    <div><img class="shot" src="../../hackathons/traceback-ai/brief/screenshots/01-guard-log-form.png" style="width:47mm"><p class="cap">The guard's form after step 8. This screenshot uses demo data.</p></div>
+  </div>
+  <div class="note"><b>Honest note on the AI.</b> There is no Gemini key on this laptop right now (no <code>.env</code> file in the backend folder). So step 7 only works for photos that already have a saved answer, such as the demo phone photo. For any other photo the form shows "AI offline" and you fill it by hand. The rest of the flow works the same.</div>
+</div></section>
+
+<!-- 4 -->
+<section class="page" data-n="4"><div class="fit">
+  <h2>Journey A · pressing Save</h2>
+  <p class="lead">Part 2: one click sends everything to the server, and the server writes it to the database.</p>
+  <div class="steps">
+    <div class="step"><span class="n">10</span><div><span class="chip fe">components/FoundForm.jsx</span><span class="chip fe">src/api.js</span><span class="chip out">POST /api/found</span><p><b>The form is sent.</b> <code>submit()</code> checks that a category, a place and hidden details are present. It then puts every field and the photo in one <code>FormData</code> and calls <code>api.logFound</code>.</p></div></div>
+    <div class="step"><span class="n">11</span><div><span class="chip be">main.py</span><span class="chip be">routes/found.py</span><p><b>The server checks it again.</b> main.py passes the request to <code>log_found()</code>. <code>check_found_form()</code> repeats the checks, because a request can be sent without using our form.</p></div></div>
+    <div class="step"><span class="n">12</span><div><span class="chip be">logic.py</span><p><b>Secret questions are made.</b> <code>make_questions()</code> turns the hidden details into questions for the owner. With no AI it uses a general question written in <code>prompts.py</code>.</p></div></div>
+    <div class="step"><span class="n">13</span><div><span class="chip be">routes/found.py</span><span class="chip db">found_items</span><span class="chip db">events</span><p><b>The item is saved.</b> <code>insert_found()</code> runs one <code>INSERT INTO found_items</code>. The photo bytes go into the <code>photo</code> column of the same row. <code>add_event()</code> adds a "logged" line to the <code>events</code> table (the custody log).</p></div></div>
+    <div class="step"><span class="n">14</span><div><span class="chip be">logic.py</span><span class="chip db">matches</span><span class="chip db">notifications</span><p><b>The server looks for an owner straight away.</b> <code>match_found_item()</code> compares the new item with the open lost reports. Each strong match is saved and the owner gets a notification.</p></div></div>
+    <div class="step"><span class="n">15</span><div><span class="chip fe">pages/guard/LogItem.jsx</span><span class="chip fe">pages/student/ReportFound.jsx</span><p><b>You see the result on the same page.</b> The server's JSON answer is stored in the page's <code>done</code> state, and the page draws a success card in place of the form. The address does not change.</p></div></div>
+  </div>
+
+  <div class="two" style="margin-top:3mm">
+    <div class="box" style="border-color:var(--fe)"><b>If a guard saved it</b><p style="margin-top:1mm">Status is <code>at_desk</code>, so students can see it in the feed at once. The card shows the secret questions. "Review" calls <code>go('/guard/item/ID')</code>, which opens <code>ItemDetail.jsx</code>.</p></div>
+    <div class="box" style="border-color:var(--fe)"><b>If a student saved it</b><p style="margin-top:1mm">Status is <code>awaiting_dropoff</code>. The card asks them to bring it to the desk. It becomes <code>at_desk</code> only when a guard presses confirm, which runs <code>confirm_dropoff()</code> in <code>routes/found.py</code>.</p></div>
+  </div>
+
+  <h3>What one Save writes</h3>
+  <table>
+    <tr><th style="width:33mm">Table</th><th>What is added</th><th style="width:50mm">Written by</th></tr>
+    <tr><td><span class="chip db">found_items</span></td><td>One row: category, title, colour, brand, serial, hidden details, visible marks, the secret questions as JSON text, the photo as bytes, place, time, status and who found it.</td><td><code>insert_found()</code> in routes/found.py</td></tr>
+    <tr><td><span class="chip db">events</span></td><td>One row: "Logged at desk · Main Gate" with the item id and the user id.</td><td><code>add_event()</code> in core.py</td></tr>
+    <tr><td><span class="chip db">matches</span></td><td>One row for each open lost report that scores 60 or more.</td><td><code>_save_matches()</code> in logic.py</td></tr>
+    <tr><td><span class="chip db">notifications</span></td><td>One alert for each matched owner.</td><td><code>notify()</code> in core.py</td></tr>
+    <tr><td><span class="chip db">ai_cache</span></td><td>New AI answers, if Gemini was called.</td><td><code>ask_json()</code> in ai.py</td></tr>
+  </table>
+  <div class="note t"><b>What students are allowed to see.</b> <code>teaser()</code> in core.py is the only shape of a found item that is ever sent to a student: id, category, title, place and time. The colour, brand, photo and hidden details stay on the server, so nobody can read the answers before claiming.</div>
+</div></section>
+
+<!-- 5 -->
+<section class="page" data-n="5"><div class="fit">
+  <h2>Journey B · find it by describing it</h2>
+  <p class="lead">Part 1: the owner reports what they lost. There is no search box for students. The description is the search, and the server does the matching.</p>
+  <div class="steps">
+    <div class="step"><span class="n">1</span><div><span class="chip fe">pages/student/Home.jsx</span><span class="chip fe">src/lib.js</span><p><b>The student presses "I lost it".</b> The button calls <code>go('/report/lost')</code>. App.jsx maps that address to <code>ReportLost</code>.</p></div></div>
+    <div class="step"><span class="n">2</span><div><span class="chip fe">pages/student/Lost.jsx</span><p><b>The student fills the form.</b> Category and a description of at least 10 characters are required. Colour, brand, place, date and an old photo are optional. Picking an item from the Vault fills the category and description for them.</p></div></div>
+    <div class="step"><span class="n">3</span><div><span class="chip fe">pages/student/Lost.jsx</span><span class="chip fe">src/api.js</span><span class="chip out">POST /api/lost</span><p><b>The report is sent.</b> <code>submit()</code> builds a <code>FormData</code>, resizes the photo with <code>resizeImage()</code> if there is one, and calls <code>api.reportLost</code>.</p></div></div>
+    <div class="step"><span class="n">4</span><div><span class="chip be">main.py</span><span class="chip be">routes/lost.py</span><p><b>The server checks it.</b> <code>report_lost()</code> only accepts students. <code>check_lost_form()</code> checks the category, the description length and the place.</p></div></div>
+    <div class="step"><span class="n">5</span><div><span class="chip be">routes/lost.py</span><span class="chip db">lost_reports</span><p><b>The report is saved.</b> One <code>INSERT INTO lost_reports</code> stores the description, colour, brand, place, date, optional photo and the student's id, with status <code>open</code>.</p></div></div>
+    <div class="step"><span class="n">6</span><div><span class="chip be">logic.py</span><p><b>Matching starts.</b> <code>report_lost()</code> calls <code>match_lost_report()</code>. This is the "find it by description" part, shown in the picture below.</p></div></div>
+  </div>
+
+  <h3>How the description is matched (logic.py)</h3>
+  <svg viewBox="0 0 680 250" style="width:100%" font-family="-apple-system,Helvetica Neue,Arial" role="img" aria-label="Matching funnel">
+    <defs><marker id="b" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9z" fill="#161616"/></marker></defs>
+    <g font-size="10.5">
+      <rect x="0" y="6" width="150" height="104" rx="10" fill="#E6E3E1" stroke="#3D4D55" stroke-width="1.5"/>
+      <text x="12" y="27" font-weight="700" font-size="11.5">1. Pick candidates</text>
+      <text x="12" y="46">Found items that are:</text><text x="12" y="62">• same category</text><text x="12" y="77">• at the desk or on the way</text><text x="12" y="92">• within 14 days</text><text x="12" y="104" font-size="9" fill="#5d6468">not ID cards, not your own find</text>
+      <rect x="176" y="6" width="150" height="104" rx="10" fill="#DDE7EA" stroke="#10232A" stroke-width="1.5"/>
+      <text x="188" y="27" font-weight="700" font-size="11.5">2. Ask the AI</text>
+      <text x="188" y="46">Up to 10 candidates and</text><text x="188" y="61">your description go to</text><text x="188" y="76">ask_json() in ai.py.</text><text x="188" y="94" font-size="9" fill="#5d6468">saved answer first,</text><text x="188" y="105" font-size="9" fill="#5d6468">then Gemini</text>
+      <rect x="352" y="6" width="150" height="104" rx="10" fill="#fff" stroke="#161616" stroke-width="1.5"/>
+      <text x="364" y="27" font-weight="700" font-size="11.5">3. Score 0 to 100</text>
+      <text x="364" y="46">Each candidate gets a</text><text x="364" y="61">score and a reason.</text><text x="364" y="81" font-weight="700">Keep it only if the</text><text x="364" y="96" font-weight="700">score is 60 or more.</text>
+      <rect x="528" y="6" width="152" height="104" rx="10" fill="#3D4D55"/>
+      <text x="540" y="27" font-weight="700" font-size="11.5" fill="#fff">4. Save and alert</text>
+      <g fill="#fff"><text x="540" y="46">One row in matches</text><text x="540" y="61">(lost id, found id,</text><text x="540" y="76">score, reason).</text><text x="540" y="96">One row in notifications.</text></g>
+      <line x1="152" y1="58" x2="172" y2="58" stroke="#161616" stroke-width="2" marker-end="url(#b)"/><line x1="328" y1="58" x2="348" y2="58" stroke="#161616" stroke-width="2" marker-end="url(#b)"/><line x1="504" y1="58" x2="524" y2="58" stroke="#161616" stroke-width="2" marker-end="url(#b)"/>
+      <line x1="251" y1="112" x2="251" y2="140" stroke="#161616" stroke-width="2" stroke-dasharray="4 3" marker-end="url(#b)"/>
+      <rect x="60" y="144" width="560" height="100" rx="10" fill="#F4E9DF" stroke="#B58863" stroke-width="1.5"/>
+      <text x="76" y="166" font-weight="700" font-size="11.5">If the AI gives no answer: the keyword rule, fallback_match_score()</text>
+      <text x="76" y="187">The words of your description, colour and brand are compared with the words of the found item</text>
+      <text x="76" y="202">(title, colour, brand, hidden details, visible marks). Small words like "the" and "my" are ignored.</text>
+      <text x="76" y="226" font-family="Menlo,monospace" font-size="11" font-weight="700">score = 40 + 5 (if same place) + 60 × share of words in common</text>
+    </g>
+  </svg>
+  <div class="note"><b>Worked example of the keyword rule.</b> You write "black Samsung phone, BTS wallpaper" and the guard's item says "Black, Samsung, BTS wallpaper, cracked bottom-left". Four of your five words are in the item, so the share is 4 ÷ 5 = 0.8. Different places, so no bonus. Score = 40 + 60 × 0.8 = 88, which is above 60, so it is a match.</div>
+  <p style="font-size:9pt;color:var(--mut)">The same check also runs in the other direction: when a found item is saved (Journey A, step 14), <code>match_found_item()</code> compares it with the open lost reports. So the order in which the two people use the site does not matter.</p>
+</div></section>
+
+<!-- 6 -->
+<section class="page" data-n="6"><div class="fit">
+  <h2>Journey B · from the alert to the claim</h2>
+  <p class="lead">Part 2: the answer comes back, the student is taken to the home page, and the alert leads to the claim screen.</p>
+  <div class="steps">
+    <div class="step"><span class="n">7</span><div><span class="chip be">routes/lost.py</span><span class="chip fe">pages/student/Lost.jsx</span><p><b>The answer comes back.</b> The JSON includes <code>matches_found</code>. The page stores it in <code>done</code> and shows "1 possible match already!" or "We're watching for it". The address is still <code>/report/lost</code>.</p></div></div>
+    <div class="step"><span class="n">8</span><div><span class="chip fe">pages/student/Lost.jsx</span><span class="chip fe">src/lib.js</span><p><b>The student presses "Go to home".</b> That calls <code>go('/home')</code> and App.jsx draws <code>Home.jsx</code>.</p></div></div>
+    <div class="step"><span class="n">9</span><div><span class="chip fe">pages/student/Home.jsx</span><span class="chip out">GET /api/matches/mine</span><span class="chip be">routes/lost.py</span><p><b>The home page asks for alerts.</b> The <code>Alerts</code> part calls <code>api.myMatches</code>. <code>my_matches()</code> reads the <code>matches</code> table joined with <code>found_items</code>, only for this student's open reports. The score and reason are left out of the answer.</p></div></div>
+    <div class="step"><span class="n">10</span><div><span class="chip fe">pages/student/Home.jsx</span><p><b>The alert banner appears.</b> If the item is at the desk it has a "This might be mine" button, which calls <code>go('/claim/ID')</code>. If a student found it and has not dropped it yet, it says "Being dropped at the desk".</p></div></div>
+    <div class="step"><span class="n">11</span><div><span class="chip fe">pages/student/Claim.jsx</span><span class="chip out">GET /api/found/ID/questions</span><span class="chip be">routes/claims.py</span><p><b>The claim page loads the secret questions.</b> Only the question text is sent. The expected answers stay in the <code>questions_json</code> column on the server.</p></div></div>
+    <div class="step"><span class="n">12</span><div><span class="chip fe">pages/student/Claim.jsx</span><span class="chip out">POST /api/claims</span><span class="chip be">routes/claims.py</span><span class="chip db">claims</span><p><b>The student answers and submits.</b> <code>submit_claim()</code> scores the answers with <code>score_claim()</code> in logic.py and saves one row in <code>claims</code> with status <code>pending</code>. Guards get a notification.</p></div></div>
+    <div class="step"><span class="n">13</span><div><span class="chip fe">pages/guard/Claims.jsx</span><span class="chip fe">pages/guard/Handover.jsx</span><p><b>A guard decides.</b> The guard sees the score, approves or rejects, and an approved claim gets a 6-digit code that the owner shows at the desk to collect the item.</p></div></div>
+  </div>
+  <img class="shot" src="../../hackathons/traceback-ai/brief/screenshots/02-student-feed-alert.png" style="width:92mm;margin:2mm auto 0">
+  <p class="cap" style="text-align:center">Step 10: the alert banner on the student's home page, above the feed. This screenshot uses demo data.</p>
+
+  <h3>The whole trip in one line</h3>
+  <div class="chain" style="margin-top:1mm">
+    <div class="lnk fe"><b>Home.jsx</b>"I lost it"</div><span class="ar">→</span>
+    <div class="lnk fe"><b>Lost.jsx</b>form + submit</div><span class="ar">→</span>
+    <div class="lnk be"><b>routes/lost.py</b>save + match</div><span class="ar">→</span>
+    <div class="lnk db"><b>app.db</b>lost_reports, matches</div><span class="ar">→</span>
+    <div class="lnk fe"><b>Home.jsx</b>alert banner</div><span class="ar">→</span>
+    <div class="lnk fe"><b>Claim.jsx</b>answer questions</div>
+  </div>
+  <div class="note t"><b>Two other ways to find an item.</b> A student can also scroll the feed on the home page (<code>GET /api/feed</code>, filtered by category and place) and open any item to claim it. A guard has a real search box in <code>Inventory.jsx</code>: it calls <code>GET /api/found?q=...</code> and <code>matches_search()</code> in routes/found.py looks for the typed text in the title, colour, brand, hidden details, place and USN.</div>
+</div></section>
+
+<!-- 7 -->
+<section class="page" data-n="7"><div class="fit">
+  <h2>Where the data is stored</h2>
+  <p class="lead">Everything the server saves is in one file. There is no separate database program to install and no folder of uploaded pictures.</p>
+  <div class="box" style="border:1.5px solid var(--db);margin-top:2mm">
+    <p style="margin:0"><span class="chip db">hackathons/traceback-ai/app/backend/db/app.db</span> &nbsp;This is a SQLite database: a complete database inside one file (about 0.7 MB today).</p>
+    <table style="margin-top:2mm">
+      <tr><td style="width:36mm"><code>db/schema.sql</code></td><td>The design. It has the <code>CREATE TABLE</code> statements that say which tables and columns exist.</td></tr>
+      <tr><td><code>db/seed.py</code></td><td>Builds <code>app.db</code> from schema.sql and fills it with demo records. main.py runs it on start if the file is missing. It also holds the file's location (<code>DB</code>); setting <code>DB_PATH</code> points the server at a different file.</td></tr>
+      <tr><td><code>core.py</code></td><td style="border-bottom:0"><code>db()</code> opens the file with Python's built-in <code>sqlite3</code>. Every route gets its connection from here.</td></tr>
+    </table>
+  </div>
+
+  <h3>The tables these two journeys touch</h3>
+  <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:3.5mm">
+    <div class="tbl"><h4>found_items</h4><div>One row per item handed in.<br><i>category, title, colour, brand, serial, hidden_details, visible_marks, questions_json, <b style="color:#161616">photo (BLOB)</b>, location, found_at, status, finder_id</i></div></div>
+    <div class="tbl"><h4>lost_reports</h4><div>One row per "I lost it" report.<br><i>user_id, category, description, colour, brand, location, lost_at, <b style="color:#161616">photo (BLOB)</b>, vault_item_id, status</i></div></div>
+    <div class="tbl"><h4>matches</h4><div>Links a lost report to a found item.<br><i>lost_id, found_id, score, reason, source</i><br>A pair can only be saved once.</div></div>
+    <div class="tbl"><h4>notifications</h4><div>The bell alerts.<br><i>user_id, text, link, read</i></div></div>
+    <div class="tbl"><h4>events</h4><div>The custody log: who did what to which item.<br><i>item_id, actor_id, action, note</i></div></div>
+    <div class="tbl"><h4>claims</h4><div>One row per claim attempt.<br><i>item_id, user_id, description, answers_json, score, status, handover_code</i></div></div>
+    <div class="tbl"><h4>ai_cache</h4><div>Saved AI answers, so the same question is never asked twice.<br><i>key, response_json</i></div></div>
+    <div class="tbl"><h4>users, sessions</h4><div>Accounts and login tokens. <code>current_user</code> reads these on every request.</div></div>
+    <div class="tbl"><h4>vault_items</h4><div>Things a student registered before losing them. Optional link from a lost report.</div></div>
+  </div>
+
+  <div class="two" style="margin-top:4mm">
+    <div>
+      <h3 style="margin-top:0">Where the picture goes</h3>
+      <p>The photo is <b>not</b> saved as a file in a folder. Its bytes are stored inside the row, in a column of type <code>BLOB</code> (binary data). For example, found item 134 in the demo data is a phone whose <code>photo</code> column holds 147,022 bytes.</p>
+      <p>To show it, <code>Photo</code> in <span class="chip fe">components/ui.jsx</span> calls <code>api.photo('found', id)</code>, which requests <code>GET /api/photos/found/ID</code>. <span class="chip be">routes/photos.py</span> reads the bytes from the row and sends them back. Found-item photos are sent to guards and admins only.</p>
+    </div>
+    <div>
+      <h3 style="margin-top:0">What is kept in the browser</h3>
+      <table>
+        <tr><td style="width:24mm"><code>tb_token</code></td><td>Login token, in localStorage.</td></tr>
+        <tr><td><code>tb_user</code></td><td>Your name and role, in localStorage.</td></tr>
+        <tr><td>Form values</td><td>React state only. They are lost on refresh until you press Save.</td></tr>
+      </table>
+      <div class="note" style="margin-bottom:0"><b>Trade-off to say in a viva.</b> Photos inside the database keep the project to one file and make backups simple. For a real campus with thousands of photos, file storage with only the path in the row would be the better design.</div>
+    </div>
+  </div>
+</div></section>
+
+<!-- 8 -->
+<section class="page" data-n="8"><div class="fit">
+  <h2>File cheat sheet</h2>
+  <table>
+    <tr><th style="width:57mm">File</th><th>Its job in these two journeys</th></tr>
+    <tr><td><span class="chip fe">index.html</span></td><td>The only HTML page. Holds the root box and loads main.jsx.</td></tr>
+    <tr><td><span class="chip fe">src/main.jsx</span></td><td>Starts React and draws <code>App</code>.</td></tr>
+    <tr><td><span class="chip fe">src/App.jsx</span></td><td>Router: address → page, plus the login and role checks.</td></tr>
+    <tr><td><span class="chip fe">src/lib.js</span></td><td><code>go()</code> to change screen, <code>resizeImage()</code> to shrink photos, <code>useApi()</code> to load data, <code>setSession()</code> for login.</td></tr>
+    <tr><td><span class="chip fe">src/api.js</span></td><td>One function per server address. <code>req()</code> adds the token and turns server errors into messages.</td></tr>
+    <tr><td><span class="chip fe">components/FoundForm.jsx</span></td><td>The photo-first form for a found item, shared by guards and students.</td></tr>
+    <tr><td><span class="chip fe">pages/guard/LogItem.jsx</span></td><td>Guard's wrapper around FoundForm, and the "Saved" card.</td></tr>
+    <tr><td><span class="chip fe">pages/student/ReportFound.jsx</span></td><td>Student's wrapper around FoundForm, and the "drop it at the desk" card.</td></tr>
+    <tr><td><span class="chip fe">pages/student/Lost.jsx</span></td><td>The "Report a lost item" form (<code>ReportLost</code>) and the list of my reports (<code>MyLost</code>).</td></tr>
+    <tr><td><span class="chip fe">pages/student/Home.jsx</span></td><td>The feed of items at the desk and the match alert banners.</td></tr>
+    <tr><td><span class="chip fe">pages/student/Claim.jsx</span></td><td>Shows the secret questions and sends the claim.</td></tr>
+    <tr><td><span class="chip be">main.py</span></td><td>Starts FastAPI, allows the frontend ports (CORS), builds the database if missing, connects all the route files under <code>/api</code>.</td></tr>
+    <tr><td><span class="chip be">routes/found.py</span></td><td><code>extract()</code> reads a photo with AI, <code>log_found()</code> saves a found item, <code>feed()</code> lists items for students.</td></tr>
+    <tr><td><span class="chip be">routes/lost.py</span></td><td><code>report_lost()</code> saves a lost report and starts matching, <code>my_matches()</code> returns the alerts.</td></tr>
+    <tr><td><span class="chip be">routes/claims.py</span></td><td>Secret questions, claim scoring, approve, reject, handover.</td></tr>
+    <tr><td><span class="chip be">routes/photos.py</span></td><td>Sends photo bytes back, after checking who is asking.</td></tr>
+    <tr><td><span class="chip be">core.py</span></td><td>Shared helpers: open the database, find the current user, check uploads, add notifications and events.</td></tr>
+    <tr><td><span class="chip be">logic.py</span></td><td>The rules: matching, the keyword score, secret questions, claim scoring.</td></tr>
+    <tr><td><span class="chip be">ai.py</span> <span class="chip be">prompts.py</span></td><td>The single door to the AI (saved answer → Gemini → nothing) and the prompt texts.</td></tr>
+    <tr><td><span class="chip db">db/schema.sql</span> <span class="chip db">db/seed.py</span></td><td>The table design and the script that builds and fills the database.</td></tr>
+    <tr><td><span class="chip db">db/app.db</span></td><td>The database file itself. All saved data is here.</td></tr>
+  </table>
+
+  <h3 style="margin-top:5mm">Questions you may be asked</h3>
+  <div class="two">
+    <div>
+      <p class="q"><b>Which file runs first?</b>index.html, which loads src/main.jsx, which draws App.jsx.</p>
+      <p class="q"><b>How does the page change without reloading?</b><code>go()</code> in lib.js changes the address with the History API, and App.jsx draws the page that matches it.</p>
+      <p class="q"><b>Where is the uploaded photo stored?</b>In the <code>photo</code> BLOB column of <code>found_items</code> (or <code>lost_reports</code>), inside db/app.db.</p>
+    </div>
+    <div>
+      <p class="q"><b>Why resize the photo in the browser?</b>The upload is faster and it stays under the server's 2 MB limit.</p>
+      <p class="q"><b>How is a lost item matched to a found one?</b>Same category and within 14 days, then an AI score, or the keyword rule 40 + 5 + 60 × overlap. A score of 60 or more creates a match and an alert.</p>
+      <p class="q"><b>Why can't a student see the photo or colour?</b><code>teaser()</code> in core.py sends students only five safe fields, so the hidden details can be used as proof of ownership.</p>
+    </div>
+  </div>
+</div></section>
+<script>
+// after load, so the screenshots have their real height
+addEventListener('load', () => {
+for (const pg of document.querySelectorAll('.page')) {
+  const fit = pg.firstElementChild, cs = getComputedStyle(pg)
+  const room = pg.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom)
+  let z = 1
+  while (fit.getBoundingClientRect().height > room && z > .7) fit.style.zoom = (z -= .01)
+  pg.dataset.z = z.toFixed(2)
+}
+document.title = [...document.querySelectorAll('.page')].map(p => p.dataset.z).join(' ')
+})
+</script></body></html>
