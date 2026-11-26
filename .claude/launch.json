@@ -21,15 +21,12 @@
     },
     {
       "name": "traceback-frontend",
-      "runtimeExecutable": "node",
+      "runtimeExecutable": "/bin/sh",
       "runtimeArgs": [
-        "node_modules/vite/bin/vite.js",
-        "--port",
-        "5180",
-        "--strictPort"
+        "-c",
+        "cd /Users/saitanush/Documents/Workspace/HACK_AJ/hackathons/traceback-ai/app/frontend && node node_modules/vite/bin/vite.js --port 5180 --strictPort"
       ],
-      "port": 5180,
-      "cwd": "hackathons/traceback-ai/app/frontend"
+      "port": 5180
     }
   ]
 }
