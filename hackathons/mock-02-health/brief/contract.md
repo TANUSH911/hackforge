@@ -36,6 +36,8 @@ The backend implements this and the frontend calls it. It beats `brief/plan.md` 
     - The week skips meals with no items.
     - Copy added for an empty week and for an Hb check with no reasons.
 11. **RDA confirmed.** 29 mg/day for adult women is in ICMR-NIN *Nutrient Requirements for Indians 2020, brief note*, Table 4, p. 6 (https://www.nin.res.in/rdabook/brief_note.pdf). So `RDA_IRON_MG = 29` stands.
+12. **Honest AI label (backend, after the database step).** A cached answer is labelled "Saved demo answer", and only a live call says "AI: Gemini". The plan's "AI: Gemini (cached)" is dropped. See [AI source labels](#enums-and-fixed-copy).
+13. **500 errors are JSON (backend).** An unexpected server error returns `500 {"detail": "Something went wrong on the server. Try again."}`, never a stack trace.
 
 ## Files and shared code
 
@@ -92,10 +94,19 @@ The backend implements this and the frontend calls it. It beats `brief/plan.md` 
 | `dishes.kind` | `staple`, `curry`, `side`, `snack`, `drink` (order for lists: staple, curry, side, snack, drink) |
 | `meal_type` | `breakfast`, `lunch`, `dinner` (default `lunch`) |
 | `level` | `low`, `fair`, `good` |
-| `ai_source` | `cache` (seeded or earlier answer), `gemini` (live call), `unavailable` (no AI answer; the user must pick), `manual` (was `unavailable`, then fixed by hand; also the seeded week) |
+| `ai_source` | `cache` (seeded or earlier answer), `gemini` (live call), `unavailable` (no AI answer; the user must pick), `manual` (was `unavailable`, then fixed by hand; also the seeded week). UI labels are in the table below. |
 | `swaps.kind` | `replace`, `add` |
 | `tips[].key` | `tea`, `vitc` |
 | hb `level` | `suggest`, `strongly_suggest` |
+
+**AI source labels (UI).** These are the only labels allowed. Only a live call may say "Gemini". `cache` never does: the 3 demo answers are hand-written placeholders (see [AI cache](#ai-cache-and-the-honest-label)), and "Saved demo answer" stays true even after a real dump.
+
+| `ai_source` | English | Kannada |
+|---|---|---|
+| `cache` | Saved demo answer | ಉಳಿಸಿದ ಡೆಮೊ ಉತ್ತರ |
+| `gemini` | AI: Gemini | AI: Gemini |
+| `unavailable` | Couldn't read the photo automatically. Pick what's on your plate. | (frontend i18n) |
+| `manual` | Picked by hand | ಕೈಯಿಂದ ಆಯ್ಕೆ ಮಾಡಲಾಗಿದೆ |
 
 **Level labels (UI):**
 
@@ -151,7 +162,7 @@ The backend implements this and the frontend calls it. It beats `brief/plan.md` 
 ## Endpoints
 
 - **Base path:** everything is under `/api`. `GET /health` is also at the root.
-- **Errors:** errors are `{"detail": "<message>"}` with the exact messages below. FastAPI's own 422 for malformed JSON has a list `detail`. That is fine: `api.js` falls back to "Request failed (422)".
+- **Errors:** errors are `{"detail": "<message>"}` with the exact messages below. FastAPI's own 422 for malformed JSON has a list `detail`. That is fine: `api.js` falls back to "Request failed (422)". Any unexpected server error is `500 {"detail": "Something went wrong on the server. Try again."}`.
 - **Paths:** `photo_url` and demo `url` are paths on the API host. The frontend prefixes them with `VITE_API_URL`.
 - **Timestamps:** IST ISO 8601 with offset, to the second: `datetime.now(timezone(timedelta(hours=5, minutes=30))).isoformat(timespec="seconds")` → `2026-12-07T11:02:15+05:30`.
 - **IDs:** after a reset, the first meal you create is id **7**. Meals 1–6 are the seeded week.
@@ -470,9 +481,7 @@ All three fields are required bools. A missing field gives FastAPI's 422. Any ot
 
 - `seed.main()` loads every row of `db/demo_ai_cache.json` into `ai_cache`. The key is `ai.cache_key("identify", [dish_list_json(con).encode(), photo_bytes])`, which is exactly what `ask_json` computes.
 - **Right now the 3 rows have `"placeholder": true`.** The database agent wrote them by looking at each photo, with no Gemini key at build time. `seed.py` prints a WARNING on every run while placeholders remain.
-- Until `db/dump_cache.py` runs with a real key, the UI label "AI: Gemini (cached)" is **not true** for these answers. Pick one:
-  - Run the dump at h13, as the plan says. It overwrites the file with `"placeholder": false` answers.
-  - Or label `ai_source == "cache"` as "AI: saved demo answer".
+- **Decided (backend):** the UI labels `ai_source == "cache"` as **"Saved demo answer"**, never "Gemini" or "AI: Gemini (cached)" (the plan's label is dropped). Only `ai_source == "gemini"` (a live call in this request) may say "AI: Gemini". See the AI source labels table. Running the dump at h13 (`"placeholder": false` answers) is still worth doing, but the label does not depend on it.
 - After a real dump, check that `lunch_rice` still gives Rice 1.5 servings. With Rice 1.0, ragi plus chana only reaches ≈7.9 mg (Fair). In that case the presenter also taps the huruli saaru swap (≈10.1 mg, Good).
 
 ## Environment variables

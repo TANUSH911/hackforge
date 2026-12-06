@@ -1,15 +1,21 @@
-# Render blueprint for the backend (free plan). Disk is wiped on restart: the DB reseeds on start.
+# Render blueprint for the IronPlate backend (free plan). Disk is wiped on restart: RESEED=1 rebuilds the demo DB on boot.
+# In Render: New -> Blueprint -> this repo, Blueprint path: hackathons/mock-02-health/app/render.yaml
+# rootDir is relative to the repo root. If app/ is pushed as its own repo, change it to: backend
 services:
   - type: web
-    name: hackforge-backend
+    name: ironplate-api
     runtime: python
     plan: free
-    rootDir: backend
+    rootDir: hackathons/mock-02-health/app/backend
     buildCommand: pip install -r requirements.txt
     startCommand: uvicorn main:app --host 0.0.0.0 --port $PORT
     healthCheckPath: /health
     envVars:
+      - key: PYTHON_VERSION
+        value: "3.14.2"
       - key: GEMINI_API_KEY
         sync: false
+      - key: GEMINI_MODEL
+        value: gemini-3.5-flash-lite
       - key: RESEED
         value: "1"
