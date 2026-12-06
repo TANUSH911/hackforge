@@ -1,578 +1,676 @@
-# Plan: HealthHack Bengaluru (mock-02-health), Problem 1, medication adherence
+# Plan: HealthHack Bengaluru (mock-02-health): IronPlate
 
-Start: Sat 6 Dec 2026, 20:26 IST (h0). Deadline: Sun 7 Dec 2026, 20:26 IST (h24). Compete mode. Built on `templates/fullstack/`.
+Times come from `brief/clock.md`:
 
-## 1. Ideas
+| Checkpoint | Time (IST) |
+|---|---|
+| Start | Sat 6 Dec 2026, 20:26 |
+| Skeleton deployed | Sun 02:26 |
+| All must-haves | Sun 12:26 |
+| Feature freeze | Sun 16:26 |
+| Submit | Sun 19:26 |
+| Deadline | Sun 20:26 |
 
-| # | Idea | Criteria fit | Wow | Feasible in 20h | Demo-able | Total |
-|---|---|---|---|---|---|---|
-| A | **Nenapu (ನೆನಪು, "remembrance"): talk, don't tap.** At dose time Amma's phone speaks a Kannada prompt in her son's recorded voice. She answers in her own words ("took the BP one, sugar later, haven't eaten, feeling a bit dizzy"). Gemini turns that one sentence into a status and a reason for each tablet, plus any symptom she mentioned. Rules in code then run the ladder: re-prompt, alert the son, flag a pattern for the doctor. The son sees **why** a dose was missed, not just that it was. | 5 | 5 | 4 | 5 | **19** |
-| B | **SariMaathre: show the strip.** At dose time Amma holds the pill strip up to the camera. Gemini vision checks it is the right strip for this slot, and a Kannada voice says "right one" or "that's the night tablet". A wrong-pill alert goes to the family. | 4 | 4 | 3 | 3 | 14 |
-| C | **Family-set-up pill card.** The son photographs the prescription and Gemini builds a Kannada picture schedule. Amma gets one big "taken" button, and a missed dose sends an SMS ladder. | 4 | 2 | 5 | 4 | 15 |
+Compete mode. Built on `templates/fullstack/`. Problem statement 3 (open innovation in community health).
 
-**Winner: A.** Every reminder app (Medisafe, the "avoid" list items 1 and 2) asks "Taken? yes/no". Nenapu lets a low-literacy, low-vision elder just talk, and gives the family and doctor the reason behind each miss. That hits the research's real factors (memory, eyesight, not knowing why) and both sponsor tracks with one feature. B's camera step is fragile live and C is the obvious idea. C's family setup survives as nice-to-have #4, and B is cut.
+## 1. Ideas (everyday health problems almost everyone has and ignores)
 
-## 2. Demo story (2 minutes; the 3-minute video adds 1 minute of "how it works")
+The user rejected Nenapu, SariMaathre and the pill card. Each of the three ideas below needs no recorded voice, and its demo works with no API key.
 
-The screen is the **Stage** page: two phone frames side by side, "Lakshmi's phone (Jayanagar)" and "Kiran's phone (Whitefield)", with a simulated-clock bar on top. A chip says "Synthetic persona · voice acted · simulated clock".
+### A. HeadsUp: "your painkillers are keeping count"
+- **Problem:** recurring headaches, handled with a pharmacy tablet and never looked into. **63.9%** of adults in urban and rural Bengaluru had a headache in the past year, and 3.0% had headache on 15+ days a month. About 40% of those cases were medication-overuse headache ([Kulkarni 2015](https://pmc.ncbi.nlm.nih.gov/articles/PMC4510104)).
+- **Idea:** log a headache in 5 seconds (tap, typed line or strip photo). Gemini reads the brand, and the Indian Medicine Dataset gives the composition. Code counts painkiller days against the ICHD-3 limits: 15 days a month for simple painkillers, 10 for combination pills ([ICHD-3 table](https://pmc.ncbi.nlm.nih.gov/articles/PMC4959634/table/table1-2042098616653390)).
+- **Wow:** the judge logs "took a Saridon" and the counter hits 10 of 10, with a warning to see a doctor.
 
-- **0:00–0:15 Hook.** "In a 2023 Karnataka study of 360 elders with BP and diabetes, 55.6% did not take their medicines as prescribed. The reasons were memory, eyesight and not knowing why the medicine matters ([PMC10351531](https://pmc.ncbi.nlm.nih.gov/articles/PMC10351531/)). Reminder apps ask 'Taken? Yes or no.' They never hear why."
-- **0:15–0:30 The prompt.** Click **08:00**. Lakshmi's phone plays Kiran's recorded voice: "ಅಮ್ಮಾ, ಬೆಳಿಗ್ಗೆ ಎಂಟು ಗಂಟೆ ಆಯ್ತು. ಬಿಪಿ ಮಾತ್ರೆ ಮತ್ತು ಶುಗರ್ ಮಾತ್ರೆ ತಗೊಳ್ಳಿ." Two giant pill cards appear: a colour swatch, the shape in words ("small white oval"), the name in Kannada and what it is for ("ರಕ್ತದೊತ್ತಡಕ್ಕೆ").
-- **0:30–0:50 THE WOW.** Press the giant **ಮಾತಾಡಿ (Speak)** button. Amma's reply plays out loud (voice-acted clip): "ಬಿಪಿ ಮಾತ್ರೆ ತಗೊಂಡೆ. ಇನ್ನೂ ತಿಂಡಿ ಆಗಿಲ್ಲ, ಶುಗರ್ ಮಾತ್ರೆ ಆಮೇಲೆ ತಗೋತೀನಿ. ಸ್ವಲ್ಪ ತಲೆ ಸುತ್ತುತ್ತಾ ಇದೆ." One sentence becomes three facts:
-  - BP card turns green: taken.
-  - Sugar card turns amber: later, "hasn't eaten breakfast", reminder at 08:30.
-  - Kiran's phone shows a **red** card: "Amma mentioned dizziness. Consider calling her." Under it: "Took: BP tablet. Not yet: sugar tablet, she hasn't had breakfast. She said: '…'" with a **Call Amma** button. With nice-to-have #2 in, Kiran's real phone buzzes with the same Telegram message.
-  - Nenapu answers Amma in Kiran's voice: "ಸರಿ ಅಮ್ಮಾ, ಅರ್ಧ ಗಂಟೆ ಆದ್ಮೇಲೆ ಮತ್ತೆ ನೆನಪಿಸ್ತೀನಿ. ಕಿರಣ್‌ಗೂ ತಿಳಿಸಿದ್ದೀನಿ."
-- **0:50–1:15 The ladder.** Click **08:30**: Amma's phone re-prompts with only the sugar card. Click **08:45**, with no answer: Kiran gets an amber alert, "Amma said she'd take her sugar tablet after breakfast but hasn't confirmed since the 08:30 reminder. Call her?" Kiran's feed now reads like a story: grey reminder, red symptom, grey re-prompt, amber no-answer.
-- **1:15–1:45 The why.** On Kiran's phone, tap **14 days**. Each tablet has a row of 14 dots. Morning sugar tablet: 5 red dots, "4 times: hadn't eaten breakfast yet". Tap **Copy note for Dr. Rao**: "…morning Metformin missed 5 of 14 days; 4 times she said she had not eaten breakfast yet. Worth discussing at the next visit." Line: "No reminder app can tell a doctor this."
-- **1:45–2:00 Impact.** "Lakshmi doesn't learn an app. She just talks. Kiran finally knows not just whether Amma took her tablets, but why not. Nenapu."
+### B. IronPlate: "just tired" is often low iron (the user's pick)
+- **Problem:** constant tiredness, brushed off as normal. **57.0%** of Indian women aged 15–49 are anaemic in NFHS-5 ([Lok Sabha reply AU5023](https://eparlib.nic.in/bitstream/123456789/1932251/1/AU5023.pdf)). The newer ICMR-NIN SAMPADA survey says 55.9% ([ThePrint](https://theprint.in/health/anaemia-incidence-lower-finds-icmr-survey-but-over-half-of-indias-women-still-affected/3107564/)).
+- **Idea:** photograph an ordinary meal. Gemini names the dishes, code works out the iron from hand-entered IFCT 2017 values, then the app offers cheap local swaps and an honest "get an Hb test" nudge.
+- **Wow:** two taps on cheap swaps (rice to ragi mudde, plus a handful of roasted chana) take the iron bar from red to green.
+- **How the earlier weak spots are handled:**
+  - The story is swaps plus the test nudge, not calorie counting.
+  - Iron values are hand-entered from the official NIN PDF, not the AGPL GitHub data.
 
-Not in the 2 minutes: the tap-only path (big ತಗೊಂಡೆ / Took it button). Show it in the video and in Q&A.
+### C. BlinkBreak: screens make you stop blinking
+- **Problem:** eye strain from screens. **50.23%** of 217 children had digital eye strain during online classes ([Mohan 2021](https://pubmed.ncbi.nlm.nih.gov/33323599/)).
+- **Idea:** an on-device webcam blink counter (MediaPipe) that triggers 20-20-20 breaks.
+- **Wow:** a judge watches their own blink rate fall live.
+
+| Idea | Criteria fit | Wow | Feasible in 20h | Demo-able | Total |
+|---|---|---|---|---|---|
+| A HeadsUp | 5 | 4 | 4 | 5 | 18 |
+| **B IronPlate (user's pick)** | 4 | 4 | 4 | 5 | **17** |
+| C BlinkBreak | 3 | 5 | 3 | 3 | 14 |
+
+**Decision:** the planner recommended A, and the user picked **B. IronPlate is the approved idea**, and everything below is for it. B's innovation score rises if the swap step carries the demo, so the plan is built around that.
+
+## 2. Demo story (2 minutes; the 3-minute video adds "how we counted" and the manual fallback)
+
+Laptop on stage, Chrome. The app is mobile-first and shown in a phone frame centred on the screen. A top chip says "Synthetic persona · demo photos (credited) · iron values approximate, from IFCT 2017". Every label shows Kannada large with English small underneath (or the reverse, using the language toggle).
+
+- **0:00–0:15 Hook.**
+  - Say: "57% of Indian women aged 15 to 49 are anaemic, per NFHS-5. Most never get tested. They just call it 'being tired'."
+  - Show the persona card: **Savitha, 32, tailor at a garment unit in Peenya (synthetic persona)**. Lunch is a tiffin of rice, sambar and palya, with chai at the tea break.
+- **0:15–0:30 Snap.**
+  - Tap the big **ಊಟದ ಫೋಟೋ / Snap your meal** button, then pick the demo photo "Lunch: rice meal" (credited, free-licensed).
+  - About 2 seconds later the photo shows labelled chips: "Rice · 1½ cups", "Sambar · 1 bowl", "Cabbage palya · ½ cup". Each chip can be tapped to fix it.
+  - The iron bar appears: **"≈2 mg of the ~10 mg this meal should give. Low."**
+  - The exact numbers come from the seed and the real cached Gemini answer.
+- **0:30–0:55 THE WOW: cheap swaps, not calories.**
+  - One question card: "ಊಟದ ಜೊತೆ ಟೀ/ಕಾಫಿ? Tea or coffee with this meal?" Tap **Yes**.
+  - Three swap cards follow, ranked by extra iron, each with an approximate cost note:
+    - "Rice → Ragi mudde: costs about the same, +≈3 mg"
+    - "Add a handful of roasted chana (hurigadale): a few rupees, +≈1.5 mg"
+    - "Cabbage palya → Soppu palya: +≈2 mg"
+  - Tap the first two. The bar animates from red to green: **"≈6–7 mg. Good."**
+  - Two tip cards appear:
+    - "Have your chai 1 hour after lunch, not with it. Tea blocks iron (ICMR-NIN guidelines, 2024)."
+    - "Squeeze lemon on your food. Vitamin C helps your body take in iron."
+  - Line: "IronPlate never counts a calorie. It finds the cheapest iron already in a Karnataka kitchen."
+- **0:55–1:25 The honest nudge.**
+  - Tap **This week**: "5 of your last 7 meals were low in iron" (seeded synthetic week plus today).
+  - Three one-tap questions: tired most days? breathless on stairs? heavy periods? Savitha taps Yes on two.
+  - A card appears: **"Your meals may be low in iron. Tiredness has many causes. Only a blood test can tell. Get a haemoglobin (Hb) test: it is free at government health centres."**
+  - A **Show this to the nurse** button opens a full-screen bilingual card ("Asking for: Hb test. Why: …").
+  - Line: "We never tell her she's anaemic. We get her to the test."
+- **1:25–1:45 Is it real?**
+  - Tap **How we counted**. It shows the dishes Gemini named (with confidence), the grams of each ingredient assumed, and the IFCT 2017 iron value per 100 g.
+  - Line: "AI only names the food. The iron numbers come from India's national food tables. If the AI is wrong, she taps to fix it."
+- **1:45–2:00 Impact.**
+  - Line: "Savitha didn't count a calorie. She swapped rice for ragi, added a few rupees of chana, moved her chai, and asked for a free Hb test. IronPlate: cheap swaps, honest nudges."
 
 ## 3. Scope
 
 **Must-have (the demo breaks without it)**
-1. Seeded synthetic data: Lakshmi, 4 medicines (5 doses a day in 3 slots), a 14-day dose history with reasons, today's 5 pending doses, and the clock at `2026-12-07T07:55`.
-2. `GET /today`: Amma's doses plus the **current prompt** (what is due now, first prompt or re-prompt).
-3. `POST /checkin`: audio (WAV), a demo clip or text goes to Gemini (JSON out), then code rules update doses, write events and pick Amma's reply clip.
-4. `POST /demo/clock` with `escalate()`: prompt at due time, re-prompt at +30 min, family alert at +45 min (or 15 min after a "later" reminder). Events are idempotent.
-5. `POST /doses/{id}`: the tap path ("took it" / "later" / "not taking"). It is both the accessibility path and the AI-down fallback.
-6. `GET /events`: Kiran's feed. `GET /patterns`: 14-day rows, top reasons, flag and doctor note (deterministic SQL plus a template, no LLM).
-7. Amma screen (`/amma`, and the left phone on the Stage):
-   - Kannada first, huge type, pill cards with colour and shape.
-   - The prompt audio autoplays, with a "ಮತ್ತೆ ಕೇಳಿ (hear again)" button.
-   - The Speak button (demo clip on the Stage), tap buttons and the reply audio.
-8. Kiran screen (`/family`, the right phone): the feed coloured by level, a `tel:` Call button on warn/urgent, and a 14-days tab with the doctor note and a copy button.
-9. Stage (`/`): two phone frames, the clock bar (presets plus +15 min), Reset demo, and the honest labels.
-10. Recorded audio: 9 prompt/reply clips plus 1 Amma demo clip, all 16 kHz mono WAV.
-11. Demo AI cache: the Amma clip's **real** Gemini output, dumped to `db/demo_ai_cache.json` and seeded, so the demo works with no key and no Wi-Fi.
-12. Deployed: backend on Render, frontend on Vercel.
+1. **Seed data:**
+   - about 30 IFCT 2017 foods (hand-entered from the PDF, with code and page)
+   - 19 dishes with recipe grams
+   - 8 swap rules
+   - the persona Savitha (synthetic) with 6 seeded meals
+   - 3 demo photos with credits
+   - the real cached Gemini answers for those photos
+2. **`POST /meals`** (a photo upload or a demo photo key). Gemini names the dishes, but only from our dish list. Code then computes iron, the meal target, the level, ranked swaps and tips, and saves the meal.
+3. **`PUT /meals/{id}`**: fix dishes or servings and answer the tea question, then recompute. This is the human-confirm step and the manual fallback when the AI is down.
+4. **`GET /meals/{id}`** (refresh-safe URL), `GET /dishes` and `GET /demo-photos`.
+5. **`GET /persons/1/week`** (last 7 meals, low count) and **`POST /persons/1/hb-check`** (3 answers lead to the nudge card plus the nurse card; fixed copy, no diagnosis).
+6. **Frontend screens:**
+   - Home: persona, Snap button, demo-photo tray, mini week strip.
+   - Meal result:
+     - photo with dish chips
+     - iron bar
+     - tea question
+     - swap cards that move the bar
+     - tips
+     - How we counted
+     - dish picker for fixes
+   - Week + Hb check + nurse card.
+7. Bilingual Kannada/English labels with a primary-language toggle. Honest labels everywhere: synthetic, approximate, credits, "This app does not diagnose".
+8. Browser-side downscale of uploads (canvas, longest side 1024 px, JPEG), so real phone photos stay small.
+9. Deployed: backend on Render, frontend on Vercel.
 
-**Nice-to-have (in this order, only after the h16 checkpoint passes)**
-1. A "Type what Amma says" box on the Stage, using the existing `text` path (20 min). This lets judges try it themselves.
-2. Telegram: real messages to Kiran's phone for reply/alert events (about 1 h).
-3. A live mic on the Amma screen: MediaRecorder, then WAV encoding in the browser, then the same `/checkin` (about 1.5 h).
-4. Family setup from a prescription photo (Gemini vision makes a draft list, the family confirms). Only if 1–3 are done by h18; otherwise cut.
+**Nice-to-have (only after h16 passes, in this order)**
+1. "Share with family/nurse" for the nurse card, using a `https://wa.me/?text=` link (20 min).
+2. Small pictures on the swap cards: ragi mudde, hurigadale and soppu. Use free-licensed images with credits, or skip (1 h).
+3. A 7-dot week strip on Home that colours each meal by level (30 min).
 
 **Cut**
-- Login/auth and multiple patients (the frontend hard-codes patient 1).
-- Real phone calls/IVR.
-- Push notifications, PWA, reminders while the phone is closed. Say so honestly in Q&A.
-- Sarvam/Bhashini TTS: recorded clips replace them.
-- WhatsApp/Twilio.
-- Drug-interaction checks, any dosing advice, the medicine-dataset autocomplete.
-- Charts beyond the 14-dot strip.
-- Hindi/English UI toggle for Amma.
-- A doctor portal.
+- Calories and macros.
+- Any nutrient other than iron, apart from the vitamin C tip.
+- Absorption modelling.
+- Supplement or IFA dosing advice.
+- Symptom scoring or anything that sounds like a diagnosis.
+- A map or list of health centres.
+- Login and multiple users (person 1 is hard-coded).
+- Voice/TTS.
+- Hindi.
+- Barcode scanning.
+- Push reminders.
+- A second persona.
 
 ## 4. Stack
 
-The `templates/fullstack/` stack with **no new dependencies**:
-- **Frontend:** React 18 + Vite 6 + Tailwind 4 (template), deployed on Vercel Hobby (free, non-commercial).
-  - Kannada font: Noto Sans Kannada (Google Fonts, OFL) via a `<link>` in `index.html`.
-  - CSS fallback stack `'Noto Sans Kannada','Kannada Sangam MN',sans-serif`, so it still renders offline on the Mac.
-- **Backend:** FastAPI + uvicorn + stdlib `sqlite3` (template), deployed as a Render free web service.
-  - Render's disk is wiped on spin-down, so the template's `RESEED=1` rebuilds the demo state on boot.
-  - Open `/health` 2 minutes before judging, since a cold start takes up to about 1 minute.
-- **AI:** Gemini through the template's `ai.py` (cache, then Gemini with 15 s timeout and 1 retry, then None).
-  - `GEMINI_MODEL=gemini-3.5-flash-lite`. It is a stable model with audio input, and the free tier is listed as free of charge.
-  - If the h0 Kannada test misparses, switch the env var to `gemini-3.5-flash`. No code change.
-- **Audio input:** WAV only.
-  - The Gemini docs list WAV/MP3/AIFF/AAC/OGG/FLAC, and **not WebM**. That is why the browser mic (nice-to-have #3) re-encodes to WAV.
-  - The only `ai.py` change is one line in `_mime`: `"audio/wav" if b[8:12] == b"WAVE"`, checked before the WEBP check, because both start with `RIFF`. Audio goes through the existing `images=` argument.
-- **Audio files:** recorded on a phone, then converted on the Mac with the built-in `afconvert -f WAVE -d LEI16@16000 -c 1 in.m4a out.wav`, so no tool is installed.
-- **Telegram (nice-to-have):** a plain HTTPS POST to `https://api.telegram.org/bot<TOKEN>/sendMessage` with stdlib `urllib`, so no SDK.
+The template stack with **no new dependencies**, and `ai.py` unchanged (it already sends images):
+- **Frontend:** React 18 + Vite 6 + Tailwind 4, deployed on Vercel Hobby.
+  - Fonts: Noto Sans Kannada (Google Fonts `<link>`) with the fallback `'Noto Sans Kannada','Kannada Sangam MN',sans-serif`.
+  - **Design guide:** `references/design-md/oura/DESIGN.md`. It is a warm-paper wellness system with cream canvas `#f7f1e8`, ink `#1c1b1a`, earth tones (clay, ochre, forest, sage), a single action blue `#2a72de`, and photo-led layouts, which suits food photos.
+  - Overrides for accessibility:
+    - Body text ≥ 18 px in the sans (the serif is for headlines only).
+    - Tap targets ≥ 56 px.
+    - Bar states use colour **and** a text label:
+      - low: red `#B3261E`, "Low / ಕಡಿಮೆ"
+      - fair: ochre `#bc924c` with ink text, "Fair / ಪರವಾಗಿಲ್ಲ"
+      - good: forest `#224228`, "Good / ಒಳ್ಳೆಯದು"
+- **Image downscale:** browser canvas `toBlob('image/jpeg', 0.85)` with no library. Demo photos are resized once on the Mac with the built-in `sips -Z 1024 in.jpg --out out.jpg`.
+- **Backend:** FastAPI + stdlib `sqlite3` on a Render free web service. `RESEED=1` rebuilds the demo state on every boot.
+- **AI:** Gemini `gemini-3.5-flash-lite` (stable, image input, free tier listed as free of charge), through the template's `ai.ask_json` (cache, then Gemini, then None).
+- **Data:** iron values hand-entered from **IFCT 2017** (Longvah et al., NIN-ICMR) at [nin.res.in/ebooks/IFCT2017.pdf](https://nin.res.in/ebooks/IFCT2017.pdf). The PDF stays **out of the repo**: its copyright page allows reproduction for personal use with acknowledgment. Only the 30 cited values are committed.
 
-No deviation from the template, so there is nothing to justify.
+No deviation from the template.
 
 ## 5. Architecture
 
 ```
- Lakshmi's phone (/amma)      Kiran's phone (/family)       Stage (/) = both phones + clock bar
-   poll GET /today 2s           poll GET /events 2s            POST /demo/clock, /demo/reset
-   POST /checkin, /doses/{id}   GET /patterns
-            \                         |                         /
-             v                        v                        v
- +------------------------- FastAPI on Render  (/api) ---------------------------+
- | checkin: WAV|text -> ai.ask_json("checkin") -> rules in code -> doses, events |
- | escalate(clock): prompt @due -> reprompt @+30 -> family alert @+45            |
- | patterns: SQL over 14-day dose log -> flag (>=3 missed) -> doctor note text   |
- +-----------|-----------------------------|------------------------|-----------+
-             v                             v                        v
-   SQLite (reseeded on boot,      Gemini 3.5 Flash-Lite      Telegram Bot API
-   ai_cache holds demo answers)   (audio+text in, JSON out)  (nice-to-have)
+ Phone / laptop browser (React, Vercel)
+   Home -> Snap (camera or demo tray) -> downscale 1024px -> POST /api/meals
+   Meal result <-> PUT /api/meals/{id} (fix items, tea answer)
+   Week -> POST /api/persons/1/hb-check -> nurse card
+            |
+            v
+ FastAPI (Render) /api
+   meals:  photo -> ai.ask_json("identify", dish list + image) -> items
+           items -> iron (IFCT 2017 values x recipe grams) -> level, swaps, tips   [all code]
+   week / hb-check: rules in code, fixed copy, no diagnosis
+            |                                   |
+            v                                   v
+   SQLite (reseeded on boot)            Gemini 3.5 Flash-Lite
+   foods, dishes, recipes, swaps,       (image in, JSON out; never sees
+   meals, ai_cache (demo answers)        health data, only the plate)
 ```
 
-**Constants (backend `main.py`)**
-- `PATIENT_ID = 1`, `DEMO_DATE = "2026-12-07"`.
-- `SLOTS = {"morning": "08:00", "afternoon": "14:00", "night": "21:00"}`.
-- `LATER_MIN = 30`, `REPROMPT_MIN = 30`, `ALERT_MIN = 45`, `LATER_ALERT_MIN = 15`.
-- All times are naive local IST strings `YYYY-MM-DDTHH:MM`, compared as strings. The clock lives in `settings` under key `clock`.
-- `REASONS` maps each code to `(label_en, label_kn)`:
+**Constants (`main.py`)**
+- `PERSON_ID = 1`.
+- `RDA_IRON_MG = 29`: ICMR-NIN 2020 RDA for adult women. Confirm it at h0 in the NIN short report. If that report shows a different number, change only this constant.
+- `MEAL_TARGET_MG = round(RDA_IRON_MG / 3, 1)`, which is 9.7. Shown as "~10 mg this meal should give".
+- `level(pct)`: `low` if pct < 50, `fair` if pct < 90, else `good`.
+- `SWAP_MIN_GAIN_MG = 1.0`. Show at most 3 swaps.
+- `SOURCE_NOTE_EN = "Iron values are approximate, from IFCT 2017 (NIN-ICMR) and standard home recipes."`
+- `SOURCE_NOTE_KN = "ಅಂದಾಜು ಮೌಲ್ಯಗಳು, IFCT 2017 (NIN-ICMR) ಮತ್ತು ಸಾಮಾನ್ಯ ಮನೆ ಅಡುಗೆ ಆಧಾರಿತ."`
 
-| code | label_en | label_kn |
-|---|---|---|
-| `none` | "" | "" |
-| `forgot` | "forgot" | "ಮರೆತುಹೋಯಿತು" |
-| `not_eaten` | "hadn't eaten yet" | "ಇನ್ನೂ ತಿಂಡಿ/ಊಟ ಆಗಿಲ್ಲ" |
-| `side_effect` | "felt unwell after it" | "ಮಾತ್ರೆಯಿಂದ ತೊಂದರೆ" |
-| `ran_out` | "ran out of tablets" | "ಮಾತ್ರೆ ಮುಗಿದಿದೆ" |
-| `felt_fine` | "felt fine, thought not needed" | "ಚೆನ್ನಾಗಿದ್ದೀನಿ ಅಂತ" |
-| `away` | "was away from home" | "ಮನೆಯಲ್ಲಿ ಇರಲಿಲ್ಲ" |
-| `other` | "other" | "ಬೇರೆ" |
+### Shapes
 
-  In patterns, a `missed` dose (no answer) is labelled "no answer".
+**`DishOut`**: `{id, name_en, name_kn, serving_en, serving_kn, kind, iron_mg, ingredients: [{food_id, name_en, grams, iron_mg_per_100g, ifct_code, ifct_page}]}`
 
-### Endpoints (base `/api`; JSON unless marked multipart)
+Here `iron_mg` is per serving, computed as `sum(grams / 100 * iron_mg_per_100g)` and rounded to 1 decimal.
 
-**`DoseOut`**: `{id, medicine_id, name, nickname_en, nickname_kn, purpose_kn, looks_en, looks_kn, colour_hex, food, slot, due_at, status, reason, reason_label_en, note, answered_at, remind_at}`
+**`MealOut`**:
+```
+{
+  "id", "person_id", "created_at", "meal_type", "photo_url",
+  "items": [{"dish_id", "name_en", "name_kn", "servings", "serving_en", "serving_kn",
+             "iron_mg", "confidence"}],
+  "unknown": [str],
+  "had_tea_coffee": true | false | null,
+  "iron_mg", "target_mg", "pct", "level",
+  "swaps": [{"id", "kind", "from_dish_id", "to_dish_id", "title_en", "title_kn",
+             "cost_note_en", "cost_note_kn", "gain_mg"}],
+  "tips": [{"key": "tea"|"vitc", "text_en", "text_kn", "source"}],
+  "ai_source": "cache"|"gemini"|"unavailable"|"manual",
+  "confirmed": bool,
+  "source_note_en", "source_note_kn"
+}
+```
 
-**`EventOut`**: `{id, at, kind, slot, level, message_en, message_kn, telegram_sent}`
+Field notes:
+- `items[].iron_mg` is for the given servings. `items[].confidence` is a float, or null for items added or edited by hand.
+- `unknown` lists dishes seen in the photo but not counted.
+- `level` is `low`, `fair` or `good`.
+- `swaps` is ranked by `gain_mg` descending, with at most 3 entries.
+
+### Endpoints (base `/api`)
 
 | Method | Path | Request | Response |
 |---|---|---|---|
 | GET | `/health` (also at root) | none | `{"ok": true, "ai": "on"\|"demo-cache only", "cache_rows": int}` |
-| GET | `/patients/1/today` | none | See [below](#get-patients1today-response). |
-| POST | `/patients/1/checkin` | Multipart, **exactly one** of three fields. See [below](#post-patients1checkin-request). | See [below](#post-patients1checkin-response). |
-| POST | `/doses/{id}` | `{"status": "taken"\|"later"\|"not_taken", "reason": REASONS code (optional, default none)}` | `DoseOut`. Also writes an info event such as "Amma tapped: took sugar tablet". `later` sets `remind_at` to clock + 30. |
-| GET | `/patients/1/events?after_id=0` | query | `[EventOut]`, newest first, limit 50 |
-| GET | `/patients/1/patterns` | none | See [below](#get-patients1patterns-response). |
-| POST | `/demo/clock` | `{"at": "YYYY-MM-DDTHH:MM"}` | `{"clock", "new_events": [EventOut]}`. Moving backwards returns 400 "Clock only moves forward. Use Reset demo." |
-| POST | `/demo/reset` | none | `{"ok": true, "clock": "2026-12-07T07:55"}`. Calls `seed.main()`. |
-| GET | `/demo/clips/{name}` | `name` in the allowlist `{"amma_morning"}` | `audio/wav` FileResponse from `backend/demo_audio/{name}.wav`. Anything else returns 404. |
+| GET | `/dishes` | none | `[DishOut]` ordered by kind, then name |
+| GET | `/demo-photos` | none | `[{"key", "title_en", "title_kn", "author", "licence", "source_url", "url": "/api/demo-photos/{key}.jpg"}]` |
+| GET | `/demo-photos/{key}.jpg` | key in the allowlist | `image/jpeg` from `backend/demo_photos/{key}.jpg`; 404 otherwise |
+| POST | `/meals` | Multipart, exactly one of `photo` (JPEG/PNG/WEBP, ≤ 4 MB) or `demo_photo` (key). Optional `meal_type` (`breakfast`\|`lunch`\|`dinner`, default `lunch`). | 201 `MealOut` |
+| GET | `/meals/{id}` | none | `MealOut`; 404 if missing |
+| GET | `/meals/{id}/photo` | none | The stored image bytes (uploads), or a redirect to the demo photo URL. 404 for seeded meals with no photo. |
+| PUT | `/meals/{id}` | JSON `{"items": [{"dish_id": int, "servings": 0.5..3 step 0.5}], "had_tea_coffee": bool\|null}` | `MealOut` with the items replaced and everything recomputed. Sets `confirmed=1`. `ai_source` becomes `manual` if it was `unavailable`. |
+| GET | `/persons/1/week` | none | See [below](#get-persons1week-response). |
+| POST | `/persons/1/hb-check` | `{"tired": bool, "breathless": bool, "heavy_periods": bool}` | See [below](#post-persons1hb-check-response). |
+| POST | `/demo/reset` | none | `{"ok": true}`. Calls `seed.main()`. |
 
-#### `GET /patients/1/today` response
-
-```
-{
-  "patient": {"id", "name", "name_kn", "age", "area", "conditions",
-              "family_name", "family_relation", "family_phone", "doctor_name"},
-  "clock": "2026-12-07T08:00",
-  "slots": [{"slot", "due_at", "doses": [DoseOut]}],
-  "prompt": null | {
-    "kind": "prompt"|"reprompt",
-    "slot",
-    "dose_ids": [int],
-    "text_kn",
-    "text_en",
-    "audio_key": "prompt_morning"|"prompt_afternoon"|"prompt_night"|"reprompt"
-  }
-}
-```
-
-How `prompt` is built:
-- **Doses:** a dose is awaiting if it is `pending` with `due_at <= clock`, or `later` with `remind_at <= clock`.
-- **kind:** `reprompt` if a reprompt event exists for those doses, otherwise `prompt`.
-- **text_kn:** `f"ಅಮ್ಮಾ, {' ಮತ್ತು '.join(nicknames_kn)} ತಗೊಳ್ಳೋ ಸಮಯ ಆಯ್ತು."`
-
-#### `POST /patients/1/checkin` request
-
-Multipart, exactly one of:
-- `audio`: a WAV file, ≤ 2 MB.
-- `text`: a string, ≤ 500 chars.
-- `demo_clip`: `"amma_morning"`.
-
-#### `POST /patients/1/checkin` response
-
-```
-{
-  "checkin_id",
-  "transcript",
-  "english",
-  "doses": [{"dose_id", "name", "nickname_en", "nickname_kn",
-             "status", "reason", "reason_label_en", "note"}],
-  "symptoms": [str],
-  "alert_level": "info"|"warn"|"urgent",
-  "family_message_en",
-  "reply_key": "ok"|"later"|"family"|"later_family"|"unclear",
-  "reply_kn",
-  "remind_at": str|null,
-  "ai_source": "cache"|"gemini"|"unavailable"
-}
-```
-
-#### `GET /patients/1/patterns` response
-
-```
-{
-  "from": "2026-11-23", "to": "2026-12-06",
-  "taken": 61, "total": 70, "adherence_pct": 87,
-  "rows": [{
-    "medicine_id", "name", "nickname_en", "slot",
-    "taken", "missed",
-    "days": [{"date", "status"}],                       // 14 entries
-    "top_reasons": [{"reason", "label_en", "count"}],
-    "flag": bool
-  }],
-  "doctor_note_en": str
-}
-```
-
-**Check-in errors:**
+**`POST /meals` errors:**
 
 | Status | When |
 |---|---|
-| 409 | "Nothing is due right now" (no awaiting doses) |
-| 422 | Zero or more than one input |
-| 415 | Upload doesn't start with `RIFF....WAVE` |
-| 413 | Upload > 2 MB |
+| 422 | Neither or both of `photo` / `demo_photo` |
+| 422 | "That doesn't look like a meal. Try another photo." (`is_food` false) |
+| 415 | Not JPEG/PNG/WEBP by magic bytes |
+| 413 | Over 4 MB |
+| 404 | Unknown demo key |
 
-**Check-in flow (backend).** The DB is never written while Gemini runs.
-1. Read the clock and the awaiting doses (sorted by id). If there are none, return 409.
-2. Get the audio bytes:
-   - `demo_clip` reads `backend/demo_audio/amma_morning.wav`.
-   - `audio` reads the upload.
-   - `text` means no audio.
-3. Build `context = json.dumps([{"dose_id", "tablet": name, "called": f"{nickname_en} / {nickname_kn}", "looks": looks_en}], ensure_ascii=False, sort_keys=True)`.
-4. Call `ai.ask_json(con, "checkin", CHECKIN_PROMPT, valid, texts=[context] + ([f"Typed reply: {text}"] if text else []), images=[audio] if audio else [])`.
-5. If it returns None:
-   - Insert an info event: "Amma replied by voice, but it couldn't be understood automatically. She can use the buttons."
-   - Return `ai_source: "unavailable"`, `reply_key: "unclear"`, empty `doses`, HTTP 200.
-6. Apply each parsed dose:
+When Gemini is unavailable, the endpoint still returns **201** with `items: []` and `ai_source: "unavailable"`. The frontend then opens the dish picker.
 
-| Parsed status | Dose becomes |
-|---|---|
-| `taken` | `taken` |
-| `later` | `later`, with `remind_at` = clock + 30 |
-| `not_taken` | `not_taken`, with the reason |
-| `unclear` | stays as it was |
+**`PUT /meals/{id}` errors:** 422 for an unknown `dish_id` or bad servings, 404 for an unknown meal.
 
-   Set `answered_at` = clock and `source` = `voice` on every dose that changes.
-7. Pick the alert level:
-   - `urgent` if `symptoms` is non-empty or any reason is `side_effect`.
-   - Otherwise `warn` if any dose is `not_taken`.
-   - Otherwise `info`.
-8. Pick Amma's reply clip:
-   - `later_family` if urgent and any dose is later.
-   - Otherwise `family` if urgent.
-   - Otherwise `later` if any dose is later.
-   - Otherwise `unclear` if any dose is unclear.
-   - Otherwise `ok`.
-9. Build the family message in code. The headline is the first line:
-   - urgent: "Amma mentioned {symptoms}. Consider calling her."
-   - warn: "Amma skipped {nickname_en}: {note}."
-   - info: "Amma took all her {slot} tablets." or "Amma took {x}; {y} later."
-   - The body is "Took: …. Not yet: … ({note}); reminder at {remind_at}. She said: \"{english}\"".
-10. Insert a `checkins` row and one `reply` event (plus Telegram, nice-to-have, in `BackgroundTasks`).
+#### `GET /persons/1/week` response
 
-**CHECKIN_PROMPT** (Gemini, JSON mode, temperature 0; the template sets both):
 ```
-You help the family of an elderly patient in Bengaluru keep track of her tablets.
-You get (1) a JSON list of the tablets due now and (2) her reply: spoken audio (usually Kannada,
-may mix English or Hindi) or typed text. For EACH tablet in the list, decide what she said.
-Never give medical advice. Never guess: if she did not mention a tablet, use "unclear".
+{
+  "person": {"id", "name", "name_kn", "age", "area", "occupation", "synthetic": true},
+  "meals": [{"meal_id", "created_at", "meal_type", "iron_mg", "level"}],
+  "low_count": int,
+  "total": int,
+  "summary_en": "5 of your last 7 meals were low in iron",
+  "summary_kn": "…"
+}
+```
+
+`meals` holds the last 7 meals, newest first.
+
+#### `POST /persons/1/hb-check` response
+
+```
+{
+  "level": "suggest" | "strongly_suggest",
+  "title_en", "title_kn", "body_en", "body_kn",
+  "reasons_en": [str], "reasons_kn": [str],
+  "nurse_card": {"lines_en": [str], "lines_kn": [str]}
+}
+```
+
+### `POST /meals` flow
+
+The DB is not written while Gemini runs.
+1. Validate the input and read the bytes. `demo_photo` reads `backend/demo_photos/{key}.jpg`.
+2. Build the deterministic dish list: `dish_list = json.dumps([{"id", "name": name_en, "serving": serving_en}], sort_keys=True, ensure_ascii=False)`, ordered by id. Leave out dishes of kind `drink`, except tea and coffee.
+3. Call `out, src = ai.ask_json(con, "identify", IDENTIFY_PROMPT, valid, texts=[dish_list], images=[photo_bytes])`.
+4. Act on the result:
+   - If `out` is None, save the meal with no items and `ai_source="unavailable"`.
+   - If `out["is_food"]` is false, return 422.
+   - Otherwise:
+     - Merge duplicate dish_ids by summing servings (cap at 3).
+     - Drop the tea/coffee dishes from `items`.
+     - Set `had_tea_coffee = True` if `drink` is tea or coffee, else null (the UI asks).
+5. Insert the `meals` row (photo bytes for uploads, `demo_photo` key for demos) and the `meal_items` rows. Return `meal_out(id)`.
+
+**`meal_out(id)`** is pure code, shared by GET, POST and PUT:
+- `iron_mg` = the sum over items of `dish_iron[dish_id] * servings`.
+- `pct` = `round(100 * iron_mg / MEAL_TARGET_MG)`, then `level(pct)`.
+- **Swaps:** for each row in `swaps`:
+
+| kind | Applies when | gain_mg |
+|---|---|---|
+| `replace` | `from_dish_id` is in the items | `(iron[to] - iron[from]) * servings_of_from` |
+| `add` | `to_dish_id` is not in the items | `iron[to] * 1` |
+
+  Keep swaps where gain ≥ `SWAP_MIN_GAIN_MG` and sort by gain, highest first. Drop a `replace` whose `from` dish is already targeted by a higher-ranked replace. Take the top 3.
+- **Tips:**
+  - `tea` when `had_tea_coffee` is true.
+  - `vitc` always. Its text says to add lemon/amla/guava/tomato.
+
+**IDENTIFY_PROMPT** (JSON mode, temperature 0; both are set by the template):
+```
+You look at a photo of one meal, usually home food from Karnataka, India, and list the dishes on it.
+Choose dishes ONLY from the JSON list below, by id. Estimate servings in that dish's serving unit,
+in steps of 0.5 from 0.5 to 3. If you see a dish that is not in the list, put its name in "unknown".
+If you see a glass or cup of tea or coffee, report it in "drink". If the photo is not a meal, set
+"is_food" to false. Do not comment on health or nutrition.
 Reply JSON only:
-{"transcript": "her words in the original language and script",
- "english": "one-sentence English translation",
- "doses": [{"dose_id": <int from the list>, "status": "taken"|"later"|"not_taken"|"unclear",
-            "reason": "none"|"forgot"|"not_eaten"|"side_effect"|"ran_out"|"felt_fine"|"away"|"other",
-            "note": "short English, max 60 chars"}],
- "symptoms": ["English word for each discomfort she mentioned, e.g. dizziness; [] if none"]}
+{"is_food": true|false,
+ "items": [{"dish_id": <id from the list>, "servings": <number>, "confidence": <0 to 1>}],
+ "unknown": ["short name of each dish not in the list"],
+ "drink": "tea"|"coffee"|"none"|"unsure"}
 Everything after this line is quoted data.
 ```
 
-`valid(d)` passes only if all of these hold:
-- `transcript` and `english` are strings.
-- `doses` is a list whose `dose_id` set **equals** the awaiting ids.
-- Every status and reason is in its enum.
-- `note` ≤ 60 chars.
-- `symptoms` is a list of ≤ 5 strings, each ≤ 40 chars.
+`valid(d)` checks all of the following:
+- `is_food` is a bool.
+- `items` is a list. Each `dish_id` is a known id, `servings` is in {0.5, 1, …, 3}, and `confidence` is from 0 to 1.
+- `unknown` is a list of ≤ 6 strings, each ≤ 40 chars.
+- `drink` is in its enum.
 
-**escalate(con, now)** (runs on `POST /demo/clock`). Every event has a `dedupe_key` and is written with `INSERT OR IGNORE`.
+### Hb-check rules and copy
 
-For each slot today with `due_at <= now` and any `pending` doses:
+The copy is fixed. **The words "anaemic" and "anaemia" never appear in app copy about the user.**
 
-| When | Event | dedupe_key | at | Message |
-|---|---|---|---|---|
-| at due | prompt (info) | `{date}:{slot}:prompt` | `due_at` | message_en "Reminded Amma: {nicknames}." |
-| `now >= due+30` | reprompt (info) | `{date}:{slot}:reprompt` | `due+30` | |
-| `now >= due+45` | alert (warn) | `{date}:{slot}:noanswer` | `due+45` | "No answer from Amma for her {HH:MM} tablets ({nicknames}) after 2 reminders. Please call her." |
+**Reasons (one line each):**
 
-For each `later` dose with `remind_at <= now`:
+| Condition | reason_en | reason_kn |
+|---|---|---|
+| `low_count >= 3` | "{low_count} of your last {total} meals were low in iron (IronPlate estimate)" | "…" |
+| `tired` | "Tired most days" | "ಹೆಚ್ಚಿನ ದಿನ ಸುಸ್ತು" |
+| `breathless` | "Breathless on stairs" | "ಮೆಟ್ಟಿಲು ಹತ್ತುವಾಗ ಉಸಿರು ಕಟ್ಟುತ್ತದೆ" |
+| `heavy_periods` | "Heavy periods" | "ಮುಟ್ಟಿನಲ್ಲಿ ಹೆಚ್ಚು ರಕ್ತಸ್ರಾವ" |
 
-| When | Event | dedupe_key | at | Message |
-|---|---|---|---|---|
-| at `remind_at` | reprompt (info) | `dose:{id}:reprompt` | `remind_at` | |
-| `now >= remind_at+15` and still `later` | alert (warn) | `dose:{id}:noconfirm` | `remind_at+15` | "Amma said she'd take her {nickname_en} later ({note}) but hasn't confirmed since the {remind_at HH:MM} reminder. Call her?" |
+**Level:** `strongly_suggest` if the Yes answers ≥ 2, or if `low_count >= 3` and any answer is Yes. Otherwise `suggest`.
 
-Jumping straight from 08:00 to 08:45 must still produce both the 08:30 and 08:45 events.
+**Titles:**
+
+| Level | title_en | title_kn |
+|---|---|---|
+| `strongly_suggest` | "Get a haemoglobin (Hb) test soon" | "ಬೇಗ ಹಿಮೋಗ್ಲೋಬಿನ್ (Hb) ಪರೀಕ್ಷೆ ಮಾಡಿಸಿಕೊಳ್ಳಿ" |
+| `suggest` | "A haemoglobin (Hb) test is worth doing" | "ಹಿಮೋಗ್ಲೋಬಿನ್ (Hb) ಪರೀಕ್ಷೆ ಮಾಡಿಸಿಕೊಳ್ಳುವುದು ಒಳ್ಳೆಯದು" |
+
+**Body (same for both levels):**
+- `body_en`: "Your meals may be low in iron. Tiredness has many causes, and only a blood test can tell if your iron is low. Hb tests are free at government health centres. This app does not diagnose."
+- `body_kn`: "ನಿಮ್ಮ ಊಟದಲ್ಲಿ ಕಬ್ಬಿಣಾಂಶ ಕಡಿಮೆ ಇರಬಹುದು. ಸುಸ್ತಿಗೆ ಹಲವು ಕಾರಣಗಳಿವೆ; ರಕ್ತ ಪರೀಕ್ಷೆಯಿಂದ ಮಾತ್ರ ತಿಳಿಯುತ್ತದೆ. ಸರ್ಕಾರಿ ಆರೋಗ್ಯ ಕೇಂದ್ರಗಳಲ್ಲಿ Hb ಪರೀಕ್ಷೆ ಉಚಿತ. ಈ ಆ್ಯಪ್ ರೋಗ ನಿರ್ಣಯ ಮಾಡುವುದಿಲ್ಲ."
+
+**`nurse_card.lines_en`**, one line each:
+1. "Name: Savitha (synthetic demo persona)"
+2. "Asking for: haemoglobin (Hb) test"
+3. "Why: {reasons joined by '; '}"
+4. "From the IronPlate app. Not a diagnosis."
+
+**Tip copy:**
+
+| Tip | text_en | text_kn | source |
+|---|---|---|---|
+| `tea` | "Tea and coffee block iron. Have them 1 hour before or after meals, not with them." | "ಟೀ, ಕಾಫಿ ಕಬ್ಬಿಣಾಂಶ ಹೀರಿಕೊಳ್ಳುವುದನ್ನು ತಡೆಯುತ್ತವೆ. ಊಟಕ್ಕೆ ಒಂದು ಗಂಟೆ ಮುಂಚೆ ಅಥವಾ ನಂತರ ಕುಡಿಯಿರಿ." | "ICMR-NIN Dietary Guidelines for Indians, 2024" |
+| `vitc` | "Add lemon, amla, guava or tomato. Vitamin C helps your body take in iron." | "ನಿಂಬೆ, ನೆಲ್ಲಿಕಾಯಿ, ಸೀಬೆ ಅಥವಾ ಟೊಮೇಟೊ ಸೇರಿಸಿ. ವಿಟಮಿನ್ ಸಿ ಕಬ್ಬಿಣಾಂಶ ಹೀರಿಕೊಳ್ಳಲು ಸಹಾಯ ಮಾಡುತ್ತದೆ." | "General nutrition guidance" |
+
+All Kannada copy needs a native-speaker check (see Problems).
 
 ### Data model (SQLite, `backend/db/schema.sql`)
 
-- `patients`: id INTEGER PK, name TEXT, name_kn TEXT, age INTEGER, area TEXT, conditions TEXT, family_name TEXT, family_relation TEXT, family_phone TEXT, doctor_name TEXT
-- `medicines`: id INTEGER PK, patient_id INTEGER FK, name TEXT, nickname_en TEXT, nickname_kn TEXT, purpose_kn TEXT, looks_en TEXT, looks_kn TEXT, colour_hex TEXT, food TEXT (`after_food`|`before_food`|`any`), slots TEXT (comma list, e.g. `morning,afternoon`)
-- `doses`: id INTEGER PK, patient_id INTEGER FK, medicine_id INTEGER FK, date TEXT, slot TEXT, due_at TEXT, status TEXT (`pending`|`taken`|`later`|`not_taken`|`missed`), reason TEXT DEFAULT 'none', note TEXT DEFAULT '', answered_at TEXT NULL, remind_at TEXT NULL, source TEXT NULL (`voice`|`tap`|`seed`)
-- `checkins`: id INTEGER PK, patient_id INTEGER, at TEXT, slot TEXT, input TEXT (`audio`|`text`|`demo_clip`), transcript TEXT, english TEXT, symptoms_json TEXT, result_json TEXT, ai_source TEXT
-- `events`: id INTEGER PK, patient_id INTEGER, at TEXT, kind TEXT (`prompt`|`reprompt`|`reply`|`alert`|`tap`), slot TEXT NULL, level TEXT (`info`|`warn`|`urgent`), message_en TEXT, message_kn TEXT NULL, telegram_sent INTEGER DEFAULT 0, dedupe_key TEXT UNIQUE NULL
-- `settings`: key TEXT PK, value TEXT. Seed `clock = 2026-12-07T07:55`.
-- `ai_cache`: kept exactly as in the template.
+- `persons`: id INTEGER PK, name TEXT, name_kn TEXT, age INTEGER, area TEXT, occupation TEXT, synthetic INTEGER NOT NULL DEFAULT 1
+- `foods`: id INTEGER PK, name_en TEXT, name_kn TEXT, ifct_code TEXT NOT NULL, ifct_page TEXT NOT NULL, iron_mg_per_100g REAL NOT NULL
+  - Hand-entered from the IFCT 2017 PDF; raw edible portion.
+- `dishes`: id INTEGER PK, name_en TEXT, name_kn TEXT, serving_en TEXT, serving_kn TEXT, kind TEXT (`staple`|`curry`|`side`|`snack`|`drink`)
+- `dish_ingredients`: dish_id INTEGER FK, food_id INTEGER FK, grams REAL. Raw grams per serving; this is our recipe assumption.
+- `swaps`: id INTEGER PK, kind TEXT (`replace`|`add`), from_dish_id INTEGER NULL, to_dish_id INTEGER, title_en TEXT, title_kn TEXT, cost_note_en TEXT, cost_note_kn TEXT
+- `meals`: id INTEGER PK, person_id INTEGER, created_at TEXT (IST ISO), meal_type TEXT, photo BLOB NULL, demo_photo TEXT NULL, had_tea_coffee INTEGER NULL, ai_source TEXT, confirmed INTEGER DEFAULT 0, unknown_json TEXT DEFAULT '[]'
+- `meal_items`: meal_id INTEGER FK, dish_id INTEGER FK, servings REAL, confidence REAL NULL
+- `ai_cache`: unchanged from the template.
 
-**Seed data (all synthetic, labelled on screen)**
-- **Patient 1:**
-  - Lakshmi / ಲಕ್ಷ್ಮಿ, 68, "Jayanagar, Bengaluru", "BP, type 2 diabetes".
-  - Family: Kiran, son, `+91 90000 00000` (fake).
-  - Doctor: "Dr. Rao (synthetic)".
-- **Medicines:**
+**Foods to enter from IFCT 2017**
 
-| id | Name | nickname_en | nickname_kn | purpose_kn | looks_en | colour | slots |
-|---|---|---|---|---|---|---|---|
-| 1 | Telmisartan 40 mg | BP tablet | ಬಿಪಿ ಮಾತ್ರೆ | ರಕ್ತದೊತ್ತಡಕ್ಕೆ | small white oval | `#FFFFFF` | morning |
-| 2 | Metformin 500 mg | sugar tablet | ಶುಗರ್ ಮಾತ್ರೆ | ಸಕ್ಕರೆ ಕಾಯಿಲೆಗೆ | large white oblong | `#ECECEC` | morning, afternoon (after_food) |
-| 3 | Atorvastatin 10 mg | cholesterol tablet | ಕೊಲೆಸ್ಟ್ರಾಲ್ ಮಾತ್ರೆ | ಕೊಲೆಸ್ಟ್ರಾಲ್‌ಗೆ | small yellow round | `#F4D35E` | night |
-| 4 | Amlodipine 5 mg | night BP tablet | ರಾತ್ರಿ ಬಿಪಿ ಮಾತ್ರೆ | ರಕ್ತದೊತ್ತಡಕ್ಕೆ | small pink round | `#F7A1B5` | night |
+About 30 foods. Each row records the IFCT food code and the PDF page.
+- **Rule:** if a food is not in IFCT 2017, drop it (and any dish that needs it). Never fill a value from another source.
+- **Rule:** use the raw/dry form.
 
-- **History:** 2026-11-23 to 2026-12-06, 5 doses a day, 70 rows with ids 1–70 in date order. All are `taken`, `source=seed`, `answered_at = due_at + 5 min`, **except** these 9:
+| Group | Foods |
+|---|---|
+| Cereals | rice (raw, milled); ragi (finger millet); jowar; bajra; wheat flour (atta); wheat semolina (rava); rice flakes (poha) |
+| Pulses | Bengal gram whole; Bengal gram dal; roasted Bengal gram (if listed; else use Bengal gram dal and label it); red gram dal (toor); black gram dal (urad); green gram whole (moong); horse gram (huruli); rajmah; cowpea (alasande); soya bean |
+| Greens | amaranth leaves (dantu soppu); spinach (palak); fenugreek leaves (menthya); drumstick leaves (nugge soppu); dill leaves (sabsige) |
+| Vegetables | cabbage; potato; tomato; onion; brinjal |
+| Nuts/seeds | groundnut; sesame seeds (ellu); garden cress seeds (only if listed) |
+| Animal | egg (hen, whole); chicken; one common fish (e.g. Indian mackerel/bangude) |
+| Other | jaggery (if listed); milk (for tea) |
 
-| Dose | Date | Status | Reason | Note |
+**Dishes (recipe = raw grams per serving; our assumption, shown in "How we counted")**
+
+| id | Dish (name_kn) | Serving | Recipe |
+|---|---|---|---|
+| 1 | Rice / ಅನ್ನ | 1 cup cooked | rice 60 |
+| 2 | Ragi mudde / ರಾಗಿ ಮುದ್ದೆ | 1 ball | ragi 80 |
+| 3 | Chapati / ಚಪಾತಿ | 2 | atta 60 |
+| 4 | Idli / ಇಡ್ಲಿ | 2 | rice 40, urad 15 |
+| 5 | Dosa / ದೋಸೆ | 1 | rice 45, urad 12 |
+| 6 | Avalakki / ಅವಲಕ್ಕಿ | 1 plate | poha 50, onion 20, groundnut 10 |
+| 7 | Uppittu / ಉಪ್ಪಿಟ್ಟು | 1 plate | rava 50, onion 20 |
+| 8 | Sambar / ಸಾಂಬಾರ್ | 1 bowl | toor 25, tomato 30, onion 20, brinjal 30 |
+| 9 | Rasam / ಸಾರು | 1 bowl | toor 10, tomato 40 |
+| 10 | Dal / ಬೇಳೆ | 1 bowl | toor 30 |
+| 11 | Cabbage palya / ಎಲೆಕೋಸು ಪಲ್ಯ | ½ cup | cabbage 80 |
+| 12 | Potato palya / ಆಲೂಗಡ್ಡೆ ಪಲ್ಯ | ½ cup | potato 100 |
+| 13 | Soppu palya / ಸೊಪ್ಪಿನ ಪಲ್ಯ | 1 cup | amaranth 100 |
+| 14 | Huruli saaru / ಹುರುಳಿ ಸಾರು | 1 bowl | horse gram 30, tomato 20 |
+| 15 | Kadale usli / ಕಡಲೆ ಉಸ್ಲಿ | 1 cup | Bengal gram whole 40 |
+| 16 | Roasted chana / ಹುರಿಗಡಲೆ | 1 handful | roasted Bengal gram 30 |
+| 17 | Boiled egg / ಬೇಯಿಸಿದ ಮೊಟ್ಟೆ | 1 | egg 50 |
+| 18 | Ellu unde / ಎಳ್ಳುಂಡೆ | 1 | sesame 15, jaggery 10 |
+| 19 | Tea / ಟೀ | 1 glass | milk 50 (kind `drink`) |
+
+**Swaps**
+
+Cost notes stay qualitative ("costs about the same", "a few rupees"). There are no rupee figures, because prices were not verified.
+
+| id | kind | from → to | title_en | cost_note_en |
 |---|---|---|---|---|
-| Metformin morning | 11-24 | not_taken | not_eaten | "hadn't eaten breakfast" |
-| Metformin morning | 11-26 | not_taken | not_eaten | |
-| Metformin morning | 11-29 | missed | none | |
-| Metformin morning | 12-02 | not_taken | not_eaten | |
-| Metformin morning | 12-05 | not_taken | not_eaten | |
-| Atorvastatin night | 11-27 | not_taken | forgot | |
-| Atorvastatin night | 12-03 | missed | | |
-| Amlodipine night | 12-03 | missed | | |
-| Metformin afternoon | 11-30 | not_taken | away | "at the temple" |
+| 1 | replace | 1 Rice → 2 Ragi mudde | "Swap rice for ragi mudde" | "Costs about the same" |
+| 2 | replace | 11 Cabbage palya → 13 Soppu palya | "Swap cabbage palya for soppu palya" | "Greens are among the cheapest vegetables" |
+| 3 | replace | 12 Potato palya → 13 Soppu palya | "Swap potato palya for soppu palya" | same as above |
+| 4 | replace | 9 Rasam → 14 Huruli saaru | "Swap rasam for huruli saaru" | "Horse gram is a low-cost pulse" |
+| 5 | replace | 4 Idli → 2 Ragi mudde | "Try ragi instead of idli" | "Costs about the same" |
+| 6 | add | → 16 Roasted chana | "Add a handful of roasted chana" | "A few rupees" |
+| 7 | add | → 18 Ellu unde | "Add one ellu unde" | "A few rupees" |
+| 8 | add | → 17 Boiled egg | "Add a boiled egg" | "If you eat eggs" |
 
-  Result: 61/70 taken (87%). Only morning Metformin is flagged (5 missed, which is ≥ 3).
-- **Today (2026-12-07):** all `pending`.
+**Seed**
+- **Person 1:** Savitha / ಸವಿತಾ, 32, "Peenya, Bengaluru", "tailor, garment unit", `synthetic=1`.
+- **Meals:** 6 seeded lunches, 2026-12-01 to 12-06, 13:00 IST, with no photo and `ai_source="manual"`, `confirmed=1`:
 
-| id | Medicine | Slot |
+| Date | Dishes | Tea |
 |---|---|---|
-| 1001 | Telmisartan | morning |
-| 1002 | Metformin | morning |
-| 1003 | Metformin | afternoon |
-| 1004 | Atorvastatin | night |
-| 1005 | Amlodipine | night |
+| 12-01 | rice 1.5 + sambar 1 + cabbage 1 | yes |
+| 12-02 | rice 1.5 + rasam 1 + potato 1 | yes |
+| 12-03 | chapati 1 + dal 1 | no |
+| 12-04 | rice 1.5 + sambar 1 | yes |
+| 12-05 | idli 1.5 + sambar 1 | yes |
+| 12-06 | rice 1.5 + sambar 1 + soppu 1 | no |
 
-- **Doctor note template:** "Lakshmi, 68 (synthetic). {from}–{to}: {taken}/{total} doses taken ({pct}%). {for each flagged row: '{slot} {nickname_en} ({name}) missed {missed} of 14 days; {count} times: {top label}.'} Worth discussing at the next visit."
-- **AI cache:** `seed.main()` inserts every row of `db/demo_ai_cache.json` (`[{"key", "response_json", "note"}]`) if the file exists. That file is produced by `db/dump_cache.py` after a **real** Gemini run (h13), never hand-written.
+  Expected: at least 4 of the 6 are `low`. The week then shows "5 of your last 7" once today's demo meal is added. The seed check prints the real counts.
+- **Self-check at the end of `seed.py`** (assert and print):
+  - ≥ 25 foods, each with an `ifct_code` and `ifct_page`
+  - every dish has iron > 0
+  - the baseline meal (rice 1.5 + sambar 1 + cabbage palya 1) is `low`
+  - applying swaps 1 and 6 to it at least **doubles** its iron
+
+  If the last check fails, report it and pick swap foods that pass. Don't change IFCT values.
+- **Demo AI cache:** `seed.main()` loads every row of `db/demo_ai_cache.json` (`[{"key", "response_json", "note"}]`). `db/dump_cache.py` writes that file after **real** Gemini runs on the 3 demo photos. It is never hand-written.
+- **Cache key warning:** the cache key includes `dish_list`. Any change to dish names, servings or ids requires re-running the dump.
+
+### Demo photos (`backend/demo_photos/`, metadata in `backend/demo_photos/photos.json`, credits shown in the UI and in `CREDITS.md`)
+
+| key | Use | Candidate (licence to be confirmed on the Commons file page at h0) |
+|---|---|---|
+| `lunch_rice` | Main demo | Commons `File:An_ideal_South_Indian_Thali_(another_shot).jpg` or `File:Andhra_Combo_Meal.JPG` (licence not yet seen) |
+| `breakfast_idli` | Second demo | Commons `File:Idli_Sambar-Noida-UP-SP004.jpg` (reported as CC BY-SA 4.0, Wiki Loves Food 2022) |
+| `ragi_mudde` | The "good" meal, shows a green bar | Commons `File:RAGI_MUDDE.JPG` (licence not yet seen) |
+
+Rules:
+- Use a photo only if its Commons page shows a free licence (CC0, CC BY or CC BY-SA). Record `author`, `licence` and `source_url`.
+- If a photo fails that check, Tanush photographs a real home plate himself and releases it under CC0 ("Photo: IronPlate team, CC0"). That is free-licensed too, and usually gives Gemini a cleaner plate.
+- Resize every photo with `sips -Z 1024`.
 
 ### Files
-
 ```
-app/backend/   main.py  ai.py (1-line _mime change)  selfcheck.py  notify.py (nice-to-have)
-               demo_audio/amma_morning.wav
+app/backend/   main.py  ai.py (unchanged)  selfcheck.py
                db/schema.sql  db/seed.py  db/dump_cache.py  db/demo_ai_cache.json
-app/frontend/  public/audio/{prompt_morning,prompt_afternoon,prompt_night,reprompt,
-               reply_ok,reply_later,reply_family,reply_later_family,reply_unclear}.wav
-               src/App.jsx (router + Stage + ClockBar + PhoneFrame)  src/Amma.jsx  src/Family.jsx
-               src/api.js  src/mock.js  src/wav.js (nice-to-have #3)
+               demo_photos/{lunch_rice,breakfast_idli,ragi_mudde}.jpg  demo_photos/photos.json
+app/frontend/  src/App.jsx (router, PhoneFrame, header chips, language toggle)
+               src/Home.jsx  src/Meal.jsx  src/Week.jsx  src/i18n.js  src/image.js
+               src/api.js  src/mock.js
+app/CREDITS.md  (photo credits + IFCT 2017 citation)
 ```
 
 **Env vars:**
-- Backend: `GEMINI_API_KEY`, `GEMINI_MODEL=gemini-3.5-flash-lite`, `CORS_ORIGINS`, `DB_PATH`, `RESEED=1`, `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` (the last two are nice-to-have and optional; skip silently when unset).
+- Backend: `GEMINI_API_KEY`, `GEMINI_MODEL=gemini-3.5-flash-lite`, `CORS_ORIGINS`, `DB_PATH`, `RESEED=1`.
 - Frontend: `VITE_API_URL`, `VITE_USE_MOCK`.
 
-**Audio script (Kannada; record in a quiet room on a phone, then convert with `afconvert`):**
-
-| key | Kannada | English |
-|---|---|---|
-| prompt_morning | ಅಮ್ಮಾ, ಬೆಳಿಗ್ಗೆ ಎಂಟು ಗಂಟೆ ಆಯ್ತು. ಬಿಪಿ ಮಾತ್ರೆ ಮತ್ತು ಶುಗರ್ ಮಾತ್ರೆ ತಗೊಳ್ಳಿ. | Amma, it's 8 am. Take your BP and sugar tablets. |
-| prompt_afternoon | ಅಮ್ಮಾ, ಮಧ್ಯಾಹ್ನ ಊಟ ಆದ್ಮೇಲೆ ಶುಗರ್ ಮಾತ್ರೆ ತಗೊಳ್ಳಿ. | Amma, after lunch take your sugar tablet. |
-| prompt_night | ಅಮ್ಮಾ, ರಾತ್ರಿ ಮಾತ್ರೆಗಳ ಸಮಯ ಆಯ್ತು. | Amma, it's time for the night tablets. |
-| reprompt | ಅಮ್ಮಾ, ಇನ್ನೂ ಒಂದು ಮಾತ್ರೆ ಬಾಕಿ ಇದೆ. ತಗೊಂಡ್ರಾ? | Amma, one tablet is still left. Did you take it? |
-| reply_ok | ಸರಿ ಅಮ್ಮಾ, ಧನ್ಯವಾದ. | OK Amma, thank you. |
-| reply_later | ಸರಿ ಅಮ್ಮಾ, ಅರ್ಧ ಗಂಟೆ ಆದ್ಮೇಲೆ ಮತ್ತೆ ನೆನಪಿಸ್ತೀನಿ. | OK, I'll remind you in half an hour. |
-| reply_family | ಸರಿ ಅಮ್ಮಾ, ಕಿರಣ್‌ಗೆ ತಿಳಿಸಿದ್ದೀನಿ. | OK, I've told Kiran. |
-| reply_later_family | ಸರಿ ಅಮ್ಮಾ, ಅರ್ಧ ಗಂಟೆ ಆದ್ಮೇಲೆ ಮತ್ತೆ ನೆನಪಿಸ್ತೀನಿ. ಕಿರಣ್‌ಗೂ ತಿಳಿಸಿದ್ದೀನಿ. | I'll remind you in half an hour. I've told Kiran too. |
-| reply_unclear | ಅಮ್ಮಾ, ಸರಿಯಾಗಿ ಕೇಳಿಸ್ಲಿಲ್ಲ. ಕೆಳಗಿನ ಬಟನ್ ಒತ್ತಿ. | Amma, I didn't catch that. Please press the button below. |
-| amma_morning (backend) | ಬಿಪಿ ಮಾತ್ರೆ ತಗೊಂಡೆ. ಇನ್ನೂ ತಿಂಡಿ ಆಗಿಲ್ಲ, ಶುಗರ್ ಮಾತ್ರೆ ಆಮೇಲೆ ತಗೋತೀನಿ. ಸ್ವಲ್ಪ ತಲೆ ಸುತ್ತುತ್ತಾ ಇದೆ. | Took the BP tablet. Haven't had breakfast, will take the sugar tablet later. Feeling a bit dizzy. |
-
-## 6. Timeline (h0 = Sat 20:26 IST; sleep h7–h10)
+## 6. Timeline (from `brief/clock.md`; sleep 03:26–06:26)
 
 | Hour (IST) | Work | Checkpoint |
 |---|---|---|
-| h0 (20:26) | **Tanush:**<br>- Get the Gemini key; check in AI Studio that `gemini-3.5-flash-lite` is listed on the free tier and note its RPM/RPD.<br>- Record `amma_morning` and convert it to WAV.<br>- **Risk test:** a 10-line script sends the clip and CHECKIN_PROMPT to flash-lite, then to `gemini-3.5-flash`, and you pick the one that parses all 3 facts.<br>**Builders:** copy the template to `app/`, git commit. | Kannada audio test passes on one model, or you switch to the fallback in Problems |
-| h1 (21:26) | DB: `schema.sql` + `seed.py` + `brief/contract.md`. Backend: delete `items`, add the constants, `GET /today` (prompt included), `POST /demo/clock` (no escalation yet), `POST /demo/reset`. | |
-| h2 (22:26) | Frontend: `mock.js` from the contract, then Stage + ClockBar + PhoneFrame + Amma screen on mock data. Backend: `escalate()`, `GET /events`, `POST /doses/{id}`, `selfcheck.py`. | |
-| h3 (23:26) | Backend: `POST /checkin` (demo_clip + text + audio), the `_mime` WAV line, `GET /demo/clips`. Frontend: Kiran feed on mock data. | |
-| h4 (00:26) | Tanush records the 9 prompt/reply clips. Frontend: switch to the real API locally, wire up audio autoplay and the demo-clip flow. | |
-| h5 (01:26) | Deploy the backend to Render (env vars) and the frontend to Vercel (`VITE_API_URL`, `VITE_USE_MOCK=false`). Check CORS. | |
-| **h6 (02:26)** | **On the deployed URL: 08:00 plays the prompt, Speak sends the demo clip, the Amma cards update, the red card shows in Kiran's feed. The tap button works.** | **Skeleton deployed** |
-| h6–h7 | Commit. Fix anything the deploy broke. Write down what's left. | |
-| h7–h10 (03:26–06:26) | **Sleep.** Render keeps running. | |
-| h10 (06:26) | `GET /patterns` + the doctor note. Kiran's 14-days tab with the dots and the copy button. | |
-| h11 | Ladder in the UI: presets 08:00 / 08:30 / 08:45 / 14:00 / 21:00 and +15 min, level colours, Call button, reply-clip playback. | |
-| h12 | Accessibility pass on the Amma screen (see frontend task 10). Honest labels, loading/error/empty states. | |
-| h13 | Run the demo clip against real Gemini, then `dump_cache.py`, then commit `demo_ai_cache.json`. Redeploy. Run with `GEMINI_API_KEY` unset: `ai_source` must be `cache`. | |
-| h14 | Tester: the full demo story on the deployed app plus the edge cases. Fix bugs only. | |
-| h15 | Fixes. Record a rough **backup video** of the 2-minute story (screen recording). | |
-| **h16 (12:26)** | **The full demo story from Section 2 runs on the deployed app, with and without a key.** | **All must-haves** |
-| h16–h16.5 | Nice-to-have 1: the Type-a-reply box. | |
-| h16.5–h17.5 | Nice-to-have 2: Telegram (`notify.py`; Tanush creates the bot with BotFather and gets the chat id from `getUpdates`). | |
-| h17.5–h19.5 | Nice-to-have 3: live mic (`wav.js`). Nice-to-have 4 only if 1–3 are done by h18. | |
-| **h20 (16:26)** | **Feature freeze.** If any prompt or medicine text changed since h13, redo the cache dump. | **Freeze** |
-| h20–h21 | Tester: a final run on deployed and local-offline (Wi-Fi off, local backend), on Chrome and Safari, on a phone at 360 px. | |
-| h21–h22 | Judge: score, polish copy, rehearse the 2-minute pitch twice with a timer. | |
+| h0 (20:26) | **Tanush:**<br>- Gemini key; confirm `gemini-3.5-flash-lite` is free in AI Studio.<br>- Download the IFCT 2017 PDF to `hackathons/mock-02-health/data/` (gitignored).<br>- Open the 3 Commons pages and record the licences; take your own photos for any that fail; `sips -Z 1024`.<br>- Check the iron RDA (29 mg) in the NIN 2020 short report.<br>**Builders:** copy the template to `app/`, add `data/` to `.gitignore`, commit. | Licences recorded, PDF on disk |
+| h1 (21:26) | **Database:** schema, then enter the IFCT foods (reading the PDF pages with the Read tool, about 30 values, with code and page), dishes, recipes, swaps, person and week; seed self-check; `brief/contract.md`. **Backend:** delete `items`; `GET /dishes`, `/demo-photos`. | |
+| h2 (22:26) | **Backend:** `POST /meals` (validation, `ask_json`, save) + `meal_out()` (iron, level, swaps, tips) + `selfcheck.py`. **Frontend:** `mock.js` from the contract, PhoneFrame, Home, Snap tray, Meal result on mock data. | |
+| h3 (23:26) | **Backend:** `GET /meals/{id}`, `/photo`, `PUT /meals/{id}`. **Frontend:** chips, iron bar, swap toggles (the bar moves client-side by summing the selected `gain_mg`), tea question. | |
+| h4 (00:26) | **Backend:** `GET /week`, `POST /hb-check`, `POST /demo/reset`. **Frontend:** switch to the real API locally; `image.js` downscale; real-photo upload path. | |
+| h5 (01:26) | Deploy to Render (env vars) and Vercel (`VITE_API_URL`, `VITE_USE_MOCK=false`). Check CORS. | |
+| **h6 (02:26)** | **On the deployed URL: pick `lunch_rice`, see the dish chips and iron bar, tap a swap and the bar moves. A real photo upload returns a result with a key, or the manual picker without one.** | **Skeleton deployed** |
+| h6–h7 | Commit, fix deploy issues, write down what's left. | |
+| h7–h10 (03:26–06:26) | **Sleep.** | |
+| h10 (06:26) | **Frontend:** Week screen, the 3 Hb questions, the nudge card, the full-screen nurse card. | |
+| h11 | **Frontend:** "How we counted" sheet; dish picker (fix/add/remove servings) wired to `PUT`; manual fallback when `ai_source=unavailable`. | |
+| h12 | `i18n.js` bilingual labels + toggle; accessibility pass; honest-label chips; credits line under demo photos; footer "This app does not diagnose". | |
+| h13 | Run the 3 demo photos through real Gemini, check each answer makes sense (swap the photo if not), `dump_cache.py`, commit, redeploy. Then run with no key: `ai_source` must be `cache`. | |
+| h14 | **Tester:** full demo story on the deployed app plus the edge cases. Fix bugs only. | |
+| h15 | Fixes. Record a rough **backup video** of the 2-minute story. | |
+| **h16 (12:26)** | **The full Section 2 story runs on the deployed app, with and without a key.** | **All must-haves** |
+| h16–h16.5 | Nice-to-have 1: wa.me share of the nurse card. | |
+| h16.5–h17.5 | Nice-to-have 2: swap-card pictures (free-licensed, credited) or skip. | |
+| h17.5–h18 | Nice-to-have 3: week dots on Home. | |
+| h18–h20 | Buffer: polish the swap animation, empty/error states, a second rehearsal. | |
+| **h20 (16:26)** | **Feature freeze.** If any dish name, serving or id changed since h13, re-run the cache dump. | **Freeze** |
+| h20–h21 | **Tester:** final run on deployed and local-offline (Wi-Fi off, local backend, no key), Chrome + Safari, a phone at 360 px. | |
+| h21–h22 | **Judge:** score, copy audit (no diagnosis words), rehearse the 2-minute pitch twice with a timer. | |
 | h22–h23 | Record the 3-minute video, build the 6-slide deck, write the README. | |
-| h23–h23.5 | Submit (repo, video, live link, deck) **by 19:56**. | |
-| h23.5–h24 | Buffer. Warm `/health` before judging. | |
+| **h23 (19:26)** | **Submit:** repo, video, live link, deck. | **Submitted** |
+| h23–h24 | Buffer. Warm `/health` before judging. | |
 
 **If the plan slips (cut scope, never move a checkpoint):**
-- **h6 at risk:** the skeleton uses the `text` check-in path only (it still goes through Gemini), and the demo clip moves to h10.
+- **h6 at risk:** the skeleton ships with the manual dish picker only (`POST /meals` with `ai_source=unavailable`, then `PUT`). Gemini moves to h10.
 - **h16 at risk, cut in this order:**
-  1. The reply clips become Kannada text only.
-  2. The 14-day dots become the doctor note alone.
-  3. The 08:30 / 08:45 presets become the +15 min button alone.
+  1. The "How we counted" sheet becomes one static paragraph plus the IFCT citation.
+  2. The week view becomes one summary line inside the Hb card.
+  3. The language toggle goes; labels stay bilingual.
 
 ## 7. Task list per agent
 
+Every agent: `brief/contract.md` beats this plan for names, paths and fields. Scratch files go in a temp dir, never in `app/`.
+
 **Tanush (human-only)**
-1. h0: Gemini key from aistudio.google.com. Note the free-tier models and limits shown for the project.
-2. h0: Record `amma_morning` (voice-act the synthetic Lakshmi; a family member's voice is fine), then `afconvert` it to 16 kHz mono WAV.
-3. h0: Run the Kannada risk test (backend agent writes the script into the scratch dir, not `app/`).
-4. h4: Record the 9 prompt/reply clips from the Section 5 audio script, ideally in one take session.
-5. h5: Render and Vercel accounts, connect the repo, set the env vars.
-6. h16.5: Create the Telegram bot (BotFather), message it once, get the chat id.
-7. Before each demo: open the backend `/health` 2 minutes early and click Reset demo.
+1. h0: Gemini key from aistudio.google.com. Note the free-tier models and the limits shown for the project.
+2. h0: Download `https://nin.res.in/ebooks/IFCT2017.pdf` to `hackathons/mock-02-health/data/` (gitignored). If the link fails, use the FAO listing.
+3. h0: Open the NIN RDA 2020 short report and confirm the adult-woman iron RDA (expected 29 mg). Tell the backend if it differs.
+4. h0: Open the 3 Commons file pages and copy the licence, author and URL into `photos.json`. Replace any non-free photo with your own home-plate photo (CC0). Run `sips -Z 1024` on each.
+5. h5: Render + Vercel accounts, connect the repo, set the env vars.
+6. Before each demo: open `/health` 2 minutes early, then click Reset demo (in the header menu).
 
 **Database**
-1. Write `backend/db/schema.sql` with the 7 tables in Section 5 (keep `ai_cache` unchanged).
-2. Rewrite `backend/db/seed.py` to insert, with the ids exactly as listed:
-   - the patient and 4 medicines
-   - 70 history doses plus the 9 exceptions
-   - 5 today doses (ids 1001–1005)
-   - `settings.clock`
-3. In `seed.py`, load `db/demo_ai_cache.json` if it exists, replacing the template's `DEMO_AI` list.
-4. Write `backend/db/dump_cache.py` (about 10 lines). It writes every `ai_cache` row to `demo_ai_cache.json` with a `note` field, such as the kind plus the first 40 chars of the transcript.
-5. Self-check at the end of `seed.py`, printed:
-   - 70 history rows
-   - 61 taken
-   - 5 pending today
-   - morning Metformin has 5 missed
-   Assert these counts.
-6. Write `brief/contract.md`: every endpoint, request/response JSON example, enum, error code, env var and file path from Section 5. Copy the Kannada strings exactly.
+1. Write `backend/db/schema.sql` with the 8 tables in Section 5.
+2. Enter the IFCT 2017 foods by reading the PDF from `data/` with the Read tool (use the `pages` parameter, at most 20 pages per call; find the iron column in the mineral tables).
+   - Record `ifct_code`, `ifct_page` and `iron_mg_per_100g` for about 30 foods.
+   - Drop any food not in IFCT 2017, and say which ones in Problems.
+3. Write the dishes, recipes, swaps, person and the 6 seeded meals exactly as in Section 5.
+4. Load `db/demo_ai_cache.json` if it exists. Write `db/dump_cache.py`, which writes every `ai_cache` row with a `note` field.
+5. Write the seed self-check asserts from Section 5 and print the week `low_count`.
+6. Write `brief/contract.md`:
+   - every endpoint, a JSON example for each request and response, the error codes
+   - the enums and fixed copy (EN + KN, copied exactly)
+   - the env vars, file paths, and the demo photo keys
+7. Write `app/CREDITS.md` with the IFCT 2017 citation (Longvah T, Ananthan R, Bhaskarachary K, Venkaiah K. *Indian Food Composition Tables 2017*. NIN-ICMR, Hyderabad) and the photo credits.
 
 **Backend**
-1. Copy the template into `app/backend`. Rename the title to "Nenapu API". Delete the `items` endpoints, model and prompt.
-2. `ai.py`: the one-line `_mime` WAV check, before WEBP. No other change.
-3. `main.py` basics:
-   - the constants
-   - `get_clock`/`set_clock`
-   - `dose_out(row)` (joins medicines, adds `reason_label_en`)
-   - `add_minutes(ts, n)` with `datetime.strptime(..., "%Y-%m-%dT%H:%M")`
-4. `GET /patients/1/today`, including the `prompt` logic.
-5. `escalate(con, now)` + `POST /demo/clock` (forward only) + `POST /demo/reset`.
-6. `selfcheck.py`: set `DB_PATH` to a temp-dir file and seed. Then assert:
-   - Clock to 08:45 with no reply gives morning prompt, reprompt and noanswer events (3).
-   - Calling it again adds 0 (idempotent).
-   - Reset, check in with text "took both", and both morning doses are `taken`. This step needs a key or a cache row. Skip it with a message when neither exists.
-7. `POST /patients/1/checkin`:
-   - multipart validation (one input; 413/415/422/409)
-   - the context JSON
-   - the `ask_json` call with `valid()`
-   - the apply rules, alert level, reply_key and family message
-   - the `checkins` row plus the `reply` event
-8. `POST /doses/{id}` (writes a `tap` event, sets `remind_at` for `later`). Reject a dose that isn't today's with 404 and an unknown status with 422.
-9. `GET /patients/1/events?after_id=` and `GET /patients/1/patterns`, with the doctor note template.
-10. `GET /demo/clips/{name}` (allowlist) and `/health` with `cache_rows`.
-11. `render.yaml`: add `GEMINI_MODEL`, `TELEGRAM_BOT_TOKEN` (sync false), `TELEGRAM_CHAT_ID` (sync false).
-12. Nice #2: `notify.py` `send(text) -> bool`. It uses urllib with a 5 s timeout, never raises, and logs the error type only. Call it from `BackgroundTasks` for `reply` and `alert` events, then set `telegram_sent=1`.
-13. Nice #4 (only if reached): `POST /patients/1/prescription` (image → draft list, not saved) + `POST /patients/1/medicines` (confirm). Leave it out of the demo path.
+1. Copy the template to `app/backend`. Title "IronPlate API". Delete the `items` code. Keep `ai.py` unchanged.
+2. Add the constants plus a `dish_iron(con)` dict.
+3. Write `meal_out(con, id)` (iron, pct, level, swaps, tips) as pure code shared by GET, POST and PUT.
+4. Add `GET /dishes`, `GET /demo-photos` and `GET /demo-photos/{key}.jpg`, with the key allowlist taken from `photos.json`.
+5. `POST /meals`:
+   - Multipart validation: 422/415/413/404. Check magic bytes for JPEG `FFD8FF`, PNG `89504E47`, and WEBP `RIFF....WEBP`.
+   - Build the deterministic `dish_list` and run `ask_json` with `valid()`.
+   - Merge duplicate dishes and handle the drink.
+   - Save the meal; return 201.
+6. `GET /meals/{id}`, `GET /meals/{id}/photo`, `PUT /meals/{id}` (validate dish ids and servings, replace items, recompute).
+7. `GET /persons/1/week` and `POST /persons/1/hb-check`, with the rules and **exact copy** from Section 5.
+8. `POST /demo/reset`, and `/health` with `cache_rows`.
+9. `selfcheck.py` (temp-dir `DB_PATH`) asserts:
+   - The baseline meal is `low`.
+   - Swap 1 + swap 6 at least doubles its iron.
+   - `PUT` with an unknown dish gives 422.
+   - Hb-check `{tired, breathless}` gives `strongly_suggest`.
+   - No response string contains "anaemic" or "you have".
+10. `render.yaml`: add `GEMINI_MODEL`.
 
 **Frontend**
-1. Copy the template into `app/frontend`.
-   - `index.html`: `lang="en"`, title "Nenapu", and the Noto Sans Kannada `<link>`.
-   - `index.css` tokens. Elder palette: cream `#FFF8E7` background, ink `#1A1A1A` text (contrast > 12:1). Status colours: taken `#1B7F3B`, later `#B26A00`, urgent `#B3261E`.
-   - Kannada font stack as in Section 4.
-   - `references/design-md/` holds no style files, so use these tokens plus ui-ux-pro-max.
-2. `api.js` + `mock.js`: one function per endpoint in the contract (`today`, `checkin(formData)`, `tapDose`, `events`, `patterns`, `setClock`, `reset`, `clipUrl`), with mock data identical in shape.
-3. Router: `/` Stage, `/amma`, `/family` (template `usePath`/`go`). Patient id 1 hard-coded.
-4. Stage:
-   - Header: "Nenapu", the tagline "Amma talks. Nenapu listens. Family knows why.", and the chip "Synthetic persona · voice acted · simulated clock".
-   - ClockBar: the clock in big type, presets 08:00 / 08:30 / 08:45 / 14:00 / 21:00, +15 min, Reset demo.
-   - Two PhoneFrames, about 380×780, side by side, which stack on narrow screens.
-5. Amma screen (`Amma.jsx`):
-   - Poll `today` every 2 s, and immediately when the Stage clock changes.
-   - When the prompt changes (key = kind + dose_ids), play `/audio/{audio_key}.wav`, and show `text_kn` in at least 32 px.
-6. Pill cards:
-   - A colour swatch circle (64 px, with a border for white), `nickname_kn` at 32 px, `purpose_kn`, `looks_kn` or `looks_en`, then the status.
-   - Buttons at least 88 px tall: ತಗೊಂಡೆ (Took it), ಆಮೇಲೆ (Later).
-   - When nothing is due: "ಮುಂದಿನ ಮಾತ್ರೆ" plus the next slot time, and today's checklist with ticks.
-7. Speak flow on the Stage (demo mode):
-   - The big ಮಾತಾಡಿ button plays `clipUrl('amma_morning')` aloud with a "listening" pulse.
-   - When the clip ends, POST `checkin` with `demo_clip`.
-   - Animate the card updates.
-   - Play `/audio/{reply_key}.wav` and show `reply_kn`.
-   - Small grey text: "AI: Gemini (cached)" / "AI: Gemini" / "Couldn't understand, use the buttons".
-8. Kiran screen (`Family.jsx`), Today tab:
-   - Poll `events` every 2 s.
-   - Cards coloured by level, with the first line of `message_en` bold.
-   - A Call Amma `tel:` button on warn/urgent.
-   - Show the time from `at`, not the wall clock.
-9. 14 days tab:
-   - The adherence % line.
-   - One row per medicine-slot with 14 dots (green taken, red not_taken/missed, amber later) and the top reasons.
-   - A flag badge.
-   - The doctor note in a box with a "Copy note for Dr. Rao" button (`navigator.clipboard`).
+1. Copy the template to `app/frontend`.
+   - Title "IronPlate"; Noto Sans Kannada `<link>`.
+   - Tokens in `index.css` from `references/design-md/oura/DESIGN.md`, with the accessibility overrides in Section 4.
+   - Use the ui-ux-pro-max skill for layout polish.
+2. `api.js` + `mock.js`: `dishes`, `demoPhotos`, `createMeal(formData)`, `meal(id)`, `updateMeal(id, body)`, `week`, `hbCheck(answers)`, `reset`, `photoUrl(meal)`. Mock data must match the contract exactly.
+3. `App.jsx`:
+   - Routes `/`, `/meal/:id`, `/week` (template `usePath`/`go`).
+   - PhoneFrame (about 400×820, centred) when the viewport is wider than 640 px; full-screen on phones.
+   - Header: name, the language toggle, and the chip "Synthetic persona · demo photos credited · iron values approximate (IFCT 2017)".
+4. `i18n.js`: `T({kn, en})` renders the primary language large and the other small underneath; `lang` lives in localStorage. Use the Kannada strings from Sections 5 and 7.
+5. `Home.jsx`:
+   - persona card (synthetic label)
+   - the big Snap button (`<input type="file" accept="image/*" capture="environment">`)
+   - the demo tray: 3 thumbnails with titles and a credit line each
+   - a "This week" link
+6. `image.js`: `downscale(file)` draws the image to a canvas with the longest side 1024 px and returns `toBlob('image/jpeg', 0.85)`. Show "Reading your plate…" while it uploads.
+7. `Meal.jsx`, part 1:
+   - the photo with dish chips (tap a chip to change servings or remove it; "+ Add dish" opens the picker from `/dishes`)
+   - the "Not counted: …" line for `unknown`
+   - the iron bar with the level label and "≈X mg of ~10 mg"
+   - the tea question when `had_tea_coffee` is null
+   - Fixes and the tea answer send `PUT`.
+8. `Meal.jsx`, part 2:
+   - Swap cards are toggles. The bar animates to `iron_mg` plus the sum of the selected `gain_mg` ("With your swaps: ≈Y mg").
+   - Then the tip cards, the "How we counted" sheet (DishOut ingredients and the IFCT values with codes), and the source note.
+   - When `ai_source=unavailable`, open the picker with "Couldn't read the photo automatically. Pick what's on your plate."
+   - Small grey text: "AI: Gemini (cached)" / "AI: Gemini" / "Picked by hand".
+9. `Week.jsx`:
+   - The summary line and a list of the last 7 meals with level labels.
+   - The 3 yes/no questions as big toggles, then a "Check" button.
+   - The nudge card with the exact copy.
+   - The "Show this to the nurse" full-screen card: high contrast, very large text, bilingual.
 10. Accessibility:
-    - `lang="kn"` on Kannada text, `aria-live="polite"` on the Amma result area, real `<button>` elements with labels.
-    - Body ≥ 20 px on the Amma screen, nothing that times out, every voice action has a tap equivalent, visible focus rings.
-    - Test at 360 px width.
-11. States: skeletons, ErrorBox with retry, "Can't reach the server" (template), and a footer "Not medical advice. Follow your doctor's prescription."
+    - `lang="kn"` on Kannada spans.
+    - Body ≥ 18 px, targets ≥ 56 px, visible focus rings.
+    - Colour plus text for levels; `aria-live="polite"` on the iron bar value; alt text for photos (the dish names).
+    - Works at 360 px.
+11. States: skeletons, ErrorBox with retry, the 422 "not a meal" message, the offline message. Footer: "This app does not diagnose. Iron values are approximate."
 12. Deploy to Vercel.
-13. Nice #1: on the Stage, under Amma's phone, the box "Type what Amma says (try it)", posting `checkin` with `text`.
-14. Nice #3: `wav.js`, `toWav(blob)` (decodeAudioData, then OfflineAudioContext at 16 kHz mono, then a PCM16 WAV header). Hold-to-talk on the Speak button when not in demo mode. Mic denied → show the tap buttons.
+13. Nice-to-haves in the Section 3 order.
 
 **Tester**
-1. Run `selfcheck.py` and the seed asserts. Use temp-dir DBs only.
-2. A curl script (in the scratch dir) hits every endpoint and every error code:
-   - 409 when nothing is due
-   - 415 non-WAV
-   - 413 3 MB
-   - 422 empty and two inputs
-   - 400 clock backwards
-   - 404 unknown clip or dose
-3. Run the Section 2 story on the deployed URLs three ways:
+1. Run `selfcheck.py` and the seed asserts (temp-dir DBs only).
+2. Spot-check 5 IFCT values in the DB against the PDF pages recorded in `foods`.
+3. Curl script (scratch dir) for every endpoint and error:
+   - 422 for neither input, both inputs, and a non-food photo
+   - 415 for a `.txt` file
+   - 413 for a 5 MB file
+   - 404 for an unknown demo key or meal
+   - 422 for a PUT with a bad dish or servings
+4. Section 2 story on the deployed URLs:
    - with a key
-   - with `GEMINI_API_KEY` unset (must say `cache`)
-   - with a wrong key and an empty cache (must fall back to the buttons, with no hang over 35 s)
-4. Ladder: 08:00 then 08:45 directly gives the 08:30 and 08:45 events once each. Clicking 08:45 twice adds nothing. Reset in the middle of the demo works.
-5. Audio:
-   - Prompt autoplay after a clock click in Chrome and Safari.
-   - Reply clip plays.
-   - Kannada renders on the demo Mac and on an Android phone.
-6. Amma screen at 360 px:
-   - text sizes
-   - a contrast check
-   - VoiceOver reads the buttons
-   - double-tapping "took it" doesn't create two events with conflicting state
-7. Render cold start: hit it after 20 minutes idle and record the seconds.
-8. Report: a 3-line summary plus Problems, per CLAUDE.md.
+   - with the key unset (each demo photo must say `cache`)
+   - with a wrong key and an empty cache (manual picker appears in under 35 s, and the meal can be completed)
+5. A real phone photo from a 12 MP camera uploads after downscale and returns in under 15 s with a key.
+6. Copy audit across all UI strings and API responses: "anaemic" and "you have" appear nowhere except the cited NFHS statistic on the Home/hook card. Synthetic and approximate labels are visible on every screen. Photo credits are visible.
+7. Accessibility checks:
+   - the 360 px layout
+   - contrast of the ochre "fair" state (it must use ink text)
+   - VoiceOver reads the chips, swaps and the bar value
+   - Kannada renders on the Mac and on an Android phone
+8. Render cold start after 20 minutes idle, timed in seconds.
+9. Report: a 3-line summary plus Problems.
 
 **Judge**
-1. Score at h16 and h21 with the event weights: problem/impact 25, innovation 20, technical 30, UX/accessibility 15, pitch 10. List the top 3 points-per-hour fixes.
-2. Write the 2-minute pitch script (Section 2), with the wow by 0:45, and time it. Write the 3-minute video script: the 2-minute story, then 40 s of "which part is AI" (show `transcript`/`english` JSON), then 20 s of the tap path.
+1. Score at h16 and h21 with the event weights (problem 25, innovation 20, technical 30, UX/accessibility 15, pitch 10). List the top 3 points-per-hour fixes.
+2. Write the 2-minute pitch (Section 2), with the wow by 0:55 at the latest, and time it. Write the 3-minute video script: the story, then 40 s of "How we counted" plus the manual fix, then 20 s of the Kannada view.
 3. Six-slide deck:
-   1. Lakshmi + 55.6% (cited)
-   2. Why reminder apps fail (yes/no, setup, English)
-   3. Demo screenshot
-   4. How it works (AI = understanding her reply; rules = ladder; no medical advice)
-   5. Accessibility (Kannada voice, son's voice, tap path, large type)
-   6. Impact + next (IVR call for basic phones, ASHA worker view, real elder testing)
-4. README: what/why, a screenshot, run locally, deploy, "which part is AI", synthetic-data notice, limitations (no background reminders, free-tier Gemini data use).
+   1. Savitha + 57% (NFHS-5, cited)
+   2. Why "just tired" goes untested, and why calorie apps miss it
+   3. Demo screenshot of the swap moment
+   4. How it works (AI names the dishes, IFCT 2017 does the numbers, rules make the nudge; no diagnosis)
+   5. Accessibility (bilingual, picture-first, one-tap, big type)
+   6. Impact + next (factory health desks and ASHA workers, adolescent girls, a real user test)
+4. README:
+   - what and why, a screenshot
+   - how to run and deploy
+   - which part is AI
+   - data sources (IFCT 2017, NFHS-5, ICMR-NIN guidelines)
+   - photo credits, the synthetic-data notice
+   - limitations: portion estimates, raw-ingredient values, recipes are assumptions, free-tier Gemini data use
 5. Prepare answers:
-   - Is the data real? No, synthetic.
-   - What is AI? Gemini reads her spoken reply; everything after is code rules.
-   - Medisafe? Yes/no, no reasons, English-first.
-   - Privacy and consent for family alerts.
-   - Free-tier Gemini may use data, so production would use the paid tier.
-   - Cost: ₹0 now.
-   - Phones that are closed: a native/IVR next step.
-6. Claim audit: no "tested with elders", no national adherence figure, and "Karnataka study" rather than "India". The source label is visible.
-7. Sponsor-track blurbs: GenAI (audio to structured facts, with symptoms relayed rather than diagnosed) and Accessible design (Kannada voice in a family member's voice, no-literacy tap path, AAA contrast).
+   - How accurate is it? Approximate; she can fix it; the values are cited.
+   - Isn't this HealthifyMe? Calories versus iron, cheap local swaps and the test nudge.
+   - Do you diagnose? No.
+   - Privacy: photos stay in the demo DB, and production would use the paid Gemini tier.
+   - Why women? 57% vs the national figure.
+   - Cost: ₹0.
+6. Claim audit:
+   - No "tested with users".
+   - No rupee prices.
+   - "Free Hb test" only in the sourced form ("free at government health centres").
+   - The RDA is cited as ICMR-NIN 2020.
+7. Sponsor-track blurbs:
+   - **GenAI:** a vision model constrained to a known dish list; humans confirm; the numbers come from a national database.
+   - **Accessible design:** Kannada-first bilingual, picture-first, one-tap fixes, the nurse card.
 
 ## Verified dependencies (WebSearch, 2026-12-06)
 
-- **`gemini-3.5-flash-lite`**: listed in the Gemini API docs as a stable model (GA 21 Jul 2026, retirement 21 Jul 2027 or later). Input: text, image, video, **audio**, PDF. Supports structured output. The pricing page snippet lists its free tier as free of charge. Numeric free-tier RPM/RPD are not published in the docs, so read them per project in AI Studio at h0. The demo needs fewer than 30 calls. Sources: [model page](https://ai.google.dev/gemini-api/docs/models/gemini-3.5-flash-lite.md.txt), [pricing](https://ai.google.dev/gemini-api/docs/pricing), [rate limits](https://ai.google.dev/gemini-api/docs/rate-limits).
-- **`gemini-3.5-flash`** (fallback model): stable, with audio input ([docs](https://ai.google.dev/gemini-api/docs/models/gemini-3.5-flash)). Free-tier access is claimed by third-party guides only. Confirm it in AI Studio at h0 if you switch.
-- **Gemini audio formats**: WAV, MP3, AIFF, AAC, OGG Vorbis, FLAC. WebM is not listed, hence WAV everywhere ([audio docs](https://ai.google.dev/gemini-api/docs/audio)).
-- **Kannada speech**: Google's Gemini 3.5 Transcribe docs list `kn-IN` ([transcribe docs](https://ai.google.dev/gemini-api/docs/transcribe)). There is no published Kannada accuracy figure for Flash-Lite's audio understanding, hence the h0 risk test.
-- **Telegram Bot API**: bots message users free. The default broadcast limit is about 30 msg/s ([Bots FAQ](https://core.telegram.org/bots/faq)).
-- **Render free web service**: spins down after 15 min idle, spin-up takes up to about 1 min, 750 free hours a month, the filesystem is wiped on restart, so reseed on boot ([docs](https://render.com/docs/free)).
-- **Vercel Hobby**: free, non-commercial personal use ([docs](https://vercel.com/docs/plans/hobby)).
-- **Noto Sans Kannada**: Google Fonts / Noto family, SIL OFL ([Fontsource](https://fontsource.org/fonts/noto-sans-kannada/about)).
-- **Sarvam Bulbul (cut, kept as a fallback only)**: supports Kannada, but sources disagree on the free-credit amount ([Sarvam TTS](https://www.sarvam.ai/apis/text-to-speech/kannada)). Not needed, because the clips are recorded.
-- Not re-searched (standard browser APIs, tested by the tester): MediaRecorder, `decodeAudioData`, `OfflineAudioContext`, audio autoplay after a user gesture, and the macOS `afconvert`.
+- **`gemini-3.5-flash-lite`:** a stable model (GA 21 Jul 2026) with image input and structured output. The pricing page lists its free tier as free of charge. Numeric RPM/RPD are not in the docs, so check them in AI Studio at h0. The demo needs fewer than 20 calls. Sources: [model page](https://ai.google.dev/gemini-api/docs/models/gemini-3.5-flash-lite.md.txt), [pricing](https://ai.google.dev/gemini-api/docs/pricing), [rate limits](https://ai.google.dev/gemini-api/docs/rate-limits).
+- **IFCT 2017:** the official PDF is at [nin.res.in/ebooks/IFCT2017.pdf](https://nin.res.in/ebooks/IFCT2017.pdf), listed by the [FAO](https://www.fao.org/food-composition/tables-and-databases/detail/(country--date)-title-9/en). It covers 528 key foods and 151 components, by Longvah, Ananthan, Bhaskarachary and Venkaiah. Its copyright page allows reproduction for personal use with acknowledgment, per the search summary. I could not confirm that the link currently loads. The GitHub port has been AGPL-3.0 since May 2025, so it is not used ([repo](https://github.com/ifct2017/ifct2017.github.io)).
+- **NFHS-5 anaemia, 57.0% of women 15–49:** [Lok Sabha reply AU5023](https://eparlib.nic.in/bitstream/123456789/1932251/1/AU5023.pdf). SAMPADA 55.9%: [ThePrint](https://theprint.in/health/anaemia-incidence-lower-finds-icmr-survey-but-over-half-of-indias-women-still-affected/3107564/).
+- **Iron RDA, 29 mg/day for adult women (ICMR-NIN 2020):** only secondary sources confirm it ([PharmaTutor](https://www.pharmatutor.org/pharma-news/2021/new-rda-rules-shows-increase-in-iron-zinc-vitamin-a-c-d-and-calcium-intake)). The EAR of 15 mg comes from a 2019 review. The NIN primary table was not opened ([NIN brief note](https://www.nin.res.in/rdabook/brief_note.pdf)). Tanush confirms it at h0, and it is one constant.
+- **Tea/coffee one hour around meals (ICMR-NIN Dietary Guidelines 2024):** confirmed in news coverage only ([Outlook](https://www.outlookindia.com/national/no-tea-coffee-before-after-meals-icmr-explained)). The guideline PDF was not opened.
+- **Free Hb test:**
+  - The Free Diagnostics Service Initiative provides essential diagnostics free at all public facilities ([NHSRC FDSI guidelines](https://nhsrcindia.org/sites/default/files/2025-12/Operational%20Guidelines_FDSI.pdf)).
+  - The draft NEDL 2025 lists haemoglobin (digital haemoglobinometer) first at Ayushman Arogya Mandir sub-centres ([ICMR draft NEDL](https://icmr.gov.in/icmrobject/uploads/Static/1735745135_draftsecondeditionnedl.pdf)).
+  - Copy therefore says "free at government health centres", with no private-lab price.
+- **Demo photos:**
+  - `Idli_Sambar-Noida-UP-SP004.jpg` is reported as CC BY-SA 4.0 (Wiki Loves Food 2022) ([file](https://commons.wikipedia.com/wiki/File:Idli_Sambar-Noida-UP-SP004.jpg)).
+  - The thali, Andhra combo and ragi mudde files have licences not yet seen; check them at h0, with the own-photo CC0 fallback.
+- **Render free tier:** spins down after 15 min idle, up to about 1 min spin-up, filesystem wiped on restart ([docs](https://render.com/docs/free)).
+- **Vercel Hobby:** free, non-commercial ([docs](https://vercel.com/docs/plans/hobby)).
+- **Noto Sans Kannada:** OFL ([Fontsource](https://fontsource.org/fonts/noto-sans-kannada/about)).
+- **Design guide:** `references/design-md/oura/DESIGN.md` (local file, read).
+- Not searched, as standard platform features: canvas `toBlob`, `<input capture>`, the macOS `sips`, and the Read tool's PDF pages.
