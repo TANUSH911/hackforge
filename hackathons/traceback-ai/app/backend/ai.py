@@ -70,7 +70,7 @@ def _gemini(prompt, texts, images):
 def _is_valid(valid, out):
     try:
         return isinstance(out, dict) and valid(out)
-    except (TypeError, ValueError, KeyError):  # e.g. a list where a validator expects a word
+    except (TypeError, ValueError, KeyError, AttributeError):  # e.g. a list where a validator expects a word
         return False
 
 

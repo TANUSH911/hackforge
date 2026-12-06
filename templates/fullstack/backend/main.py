@@ -4,13 +4,28 @@ import os, sqlite3, sys
 from datetime import datetime, timezone
 from pathlib import Path
 
-from fastapi import FastAPI, HTTPException
-from fastapi.middleware.cors import CORSMiddleware
-from pydantic import BaseModel, Field
-
-import ai
-
 HERE = Path(__file__).parent
+
+
+def load_env_file(path):
+    """Read KEY=value lines into the environment. Real environment variables win."""
+    if not path.exists():
+        return
+    for line in path.read_text().splitlines():
+        line = line.strip()
+        if line and not line.startswith("#") and "=" in line:
+            key, value = line.split("=", 1)
+            os.environ.setdefault(key.strip(), value.strip().strip("'\""))
+
+
+# Must run before the imports below: seed.py reads DB_PATH as soon as it is imported.
+load_env_file(HERE / ".env")
+
+from fastapi import FastAPI, HTTPException  # noqa: E402
+from fastapi.middleware.cors import CORSMiddleware  # noqa: E402
+from pydantic import BaseModel, Field  # noqa: E402
+
+import ai  # noqa: E402
 sys.path.insert(0, str(HERE / "db"))
 import seed  # noqa: E402
 
