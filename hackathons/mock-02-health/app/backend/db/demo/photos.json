@@ -1,0 +1,35 @@
+[
+  {
+    "key": "lunch_rice",
+    "meal_type": "lunch",
+    "title_en": "Lunch: rice meal",
+    "title_kn": "ಮಧ್ಯಾಹ್ನದ ಊಟ: ಅನ್ನ ಸಾಂಬಾರ್",
+    "author": "ManasaRao",
+    "licence": "CC BY-SA 4.0",
+    "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:A_traditional_south_Indian_home_cooked_meal.jpg",
+    "credit": "Photo: ManasaRao, Wikimedia Commons, CC BY-SA 4.0 (resized)"
+  },
+  {
+    "key": "breakfast_idli",
+    "meal_type": "breakfast",
+    "title_en": "Breakfast: idli and coffee",
+    "title_kn": "ತಿಂಡಿ: ಇಡ್ಲಿ ಮತ್ತು ಕಾಫಿ",
+    "author": "Contrapunctus-1",
+    "licence": "CC BY-SA 4.0",
+    "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Idli-sambar_and_coffee_at_Udupi_Upahar,_Wilson_Garden,_Bangalore_(2025-09-19).jpg",
+    "credit": "Photo: Contrapunctus-1, Wikimedia Commons, CC BY-SA 4.0 (resized)"
+  },
+  {
+    "key": "ragi_mudde",
+    "meal_type": "lunch",
+    "title_en": "Lunch: ragi mudde",
+    "title_kn": "ಮಧ್ಯಾಹ್ನದ ಊಟ: ರಾಗಿ ಮುದ್ದೆ",
+    "author": "Vsigamany",
+    "licence": "CC BY-SA 4.0",
+    "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:RAGI_MUDDE.JPG",
+    "credit": "Photo: Vsigamany, Wikimedia Commons, CC BY-SA 4.0 (resized)"
+  }
+]

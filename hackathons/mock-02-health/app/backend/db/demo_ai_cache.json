@@ -1,0 +1,45 @@
+[
+  {
+    "photo": "lunch_rice",
+    "placeholder": true,
+    "note": "PLACEHOLDER: written by the database agent from looking at the photo, not a Gemini run (no API key at build time). Replace with `python3 db/dump_cache.py` before the demo.",
+    "response": {
+      "is_food": true,
+      "items": [
+        {"dish_id": 1, "servings": 1.5, "confidence": 0.9},
+        {"dish_id": 8, "servings": 1, "confidence": 0.85},
+        {"dish_id": 9, "servings": 1, "confidence": 0.8},
+        {"dish_id": 10, "servings": 0.5, "confidence": 0.6}
+      ],
+      "unknown": ["beans palya", "papad", "cucumber raita", "chutney powder", "green chutney"],
+      "drink": "none"
+    }
+  },
+  {
+    "photo": "breakfast_idli",
+    "placeholder": true,
+    "note": "PLACEHOLDER: written by the database agent from looking at the photo, not a Gemini run (no API key at build time). Replace with `python3 db/dump_cache.py` before the demo.",
+    "response": {
+      "is_food": true,
+      "items": [
+        {"dish_id": 4, "servings": 1, "confidence": 0.8},
+        {"dish_id": 8, "servings": 1, "confidence": 0.85}
+      ],
+      "unknown": ["coconut chutney"],
+      "drink": "coffee"
+    }
+  },
+  {
+    "photo": "ragi_mudde",
+    "placeholder": true,
+    "note": "PLACEHOLDER: written by the database agent from looking at the photo, not a Gemini run (no API key at build time). Replace with `python3 db/dump_cache.py` before the demo.",
+    "response": {
+      "is_food": true,
+      "items": [
+        {"dish_id": 2, "servings": 3, "confidence": 0.9}
+      ],
+      "unknown": ["chicken curry", "curd"],
+      "drink": "none"
+    }
+  }
+]
