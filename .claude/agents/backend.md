@@ -19,7 +19,7 @@ Read `brief/plan.md`, `brief/contract.md`, and the files in `app/backend/db/`.
    - Ask the model for JSON and validate it; fall back if it's malformed.
    - Use the pre-seeded demo cache first for demo records, so the scripted demo shows real verdicts with no key.
    - When the AI is unavailable, say so honestly ("couldn't check automatically") — never generate text that claims a result the AI didn't produce.
-4. **Run and test.** Create a virtual env, install requirements, start with `uvicorn`, and hit every endpoint with `curl` using the contract's example requests. Fix until all pass. Leave the exact run commands in `app/backend/README.md`.
+4. **Run and test.** Create a virtual env, install requirements, start with `uvicorn`, and hit every endpoint with `curl` using the contract's example requests. Fix until all pass. Leave the exact run commands in `app/backend/README.md`, and make the ports and commands in `app/README.md` (copied from the template) match.
 5. **Deploy prep.** Add what the plan's host needs (e.g. Render `start command`, `PORT` env var). Don't deploy yourself unless asked.
 
 ## Rules
