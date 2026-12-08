@@ -1,0 +1,919 @@
+{
+ "dishes": [
+  {
+   "id": 6,
+   "name_en": "Avalakki",
+   "name_kn": "ಅವಲಕ್ಕಿ",
+   "serving_en": "1 plate",
+   "serving_kn": "1 ಪ್ಲೇಟ್",
+   "kind": "staple",
+   "iron_mg": 2.7,
+   "ingredients": [
+    {
+     "food_id": 7,
+     "name_en": "Rice flakes (avalakki)",
+     "name_kn": "ಅವಲಕ್ಕಿ",
+     "ifct_name": "Rice flakes (Oryza sativa)",
+     "grams": 50.0,
+     "iron_mg_per_100g": 4.46,
+     "ifct_code": "A011",
+     "ifct_page": "113 (PDF 151)",
+     "note": null
+    },
+    {
+     "food_id": 24,
+     "name_en": "Onion",
+     "name_kn": "ಈರುಳ್ಳಿ",
+     "ifct_name": "Onion, big (Allium cepa)",
+     "grams": 20.0,
+     "iron_mg_per_100g": 0.43,
+     "ifct_code": "G017",
+     "ifct_page": "139 (PDF 177)",
+     "note": null
+    },
+    {
+     "food_id": 26,
+     "name_en": "Groundnut",
+     "name_kn": "ಕಡಲೆಕಾಯಿ",
+     "ifct_name": "Ground nut (Arachis hypogaea)",
+     "grams": 10.0,
+     "iron_mg_per_100g": 3.44,
+     "ifct_code": "H012",
+     "ifct_page": "141 (PDF 179)",
+     "note": null
+    }
+   ]
+  },
+  {
+   "id": 3,
+   "name_en": "Chapati",
+   "name_kn": "ಚಪಾತಿ",
+   "serving_en": "2 chapatis",
+   "serving_kn": "2 ಚಪಾತಿ",
+   "kind": "staple",
+   "iron_mg": 2.5,
+   "ingredients": [
+    {
+     "food_id": 5,
+     "name_en": "Wheat flour (atta)",
+     "name_kn": "ಗೋಧಿ ಹಿಟ್ಟು",
+     "ifct_name": "Wheat flour, atta (Triticum aestivum)",
+     "grams": 60.0,
+     "iron_mg_per_100g": 4.1,
+     "ifct_code": "A019",
+     "ifct_page": "115 (PDF 153)",
+     "note": null
+    }
+   ]
+  },
+  {
+   "id": 5,
+   "name_en": "Dosa",
+   "name_kn": "ದೋಸೆ",
+   "serving_en": "1 dosa",
+   "serving_kn": "1 ದೋಸೆ",
+   "kind": "staple",
+   "iron_mg": 0.9,
+   "ingredients": [
+    {
+     "food_id": 1,
+     "name_en": "Rice (raw, milled)",
+     "name_kn": "ಅಕ್ಕಿ",
+     "ifct_name": "Rice, raw, milled (Oryza sativa)",
+     "grams": 45.0,
+     "iron_mg_per_100g": 0.65,
+     "ifct_code": "A015",
+     "ifct_page": "113 (PDF 151)",
+     "note": null
+    },
+    {
+     "food_id": 11,
+     "name_en": "Urad dal (black gram)",
+     "name_kn": "ಉದ್ದಿನ ಬೇಳೆ",
+     "ifct_name": "Black gram, dal (Phaseolus mungo)",
+     "grams": 12.0,
+     "iron_mg_per_100g": 4.67,
+     "ifct_code": "B003",
+     "ifct_page": "115 (PDF 153)",
+     "note": null
+    }
+   ]
+  },
+  {
+   "id": 4,
+   "name_en": "Idli",
+   "name_kn": "ಇಡ್ಲಿ",
+   "serving_en": "2 idlis",
+   "serving_kn": "2 ಇಡ್ಲಿ",
+   "kind": "staple",
+   "iron_mg": 1.0,
+   "ingredients": [
+    {
+     "food_id": 1,
+     "name_en": "Rice (raw, milled)",
+     "name_kn": "ಅಕ್ಕಿ",
+     "ifct_name": "Rice, raw, milled (Oryza sativa)",
+     "grams": 40.0,
+     "iron_mg_per_100g": 0.65,
+     "ifct_code": "A015",
+     "ifct_page": "113 (PDF 151)",
+     "note": null
+    },
+    {
+     "food_id": 11,
+     "name_en": "Urad dal (black gram)",
+     "name_kn": "ಉದ್ದಿನ ಬೇಳೆ",
+     "ifct_name": "Black gram, dal (Phaseolus mungo)",
+     "grams": 15.0,
+     "iron_mg_per_100g": 4.67,
+     "ifct_code": "B003",
+     "ifct_page": "115 (PDF 153)",
+     "note": null
+    }
+   ]
+  },
+  {
+   "id": 2,
+   "name_en": "Ragi mudde",
+   "name_kn": "ರಾಗಿ ಮುದ್ದೆ",
+   "serving_en": "1 ball",
+   "serving_kn": "1 ಮುದ್ದೆ",
+   "kind": "staple",
+   "iron_mg": 3.7,
+   "ingredients": [
+    {
+     "food_id": 2,
+     "name_en": "Ragi (finger millet)",
+     "name_kn": "ರಾಗಿ",
+     "ifct_name": "Ragi (Eleusine coracana)",
+     "grams": 80.0,
+     "iron_mg_per_100g": 4.62,
+     "ifct_code": "A010",
+     "ifct_page": "113 (PDF 151)",
+     "note": null
+    }
+   ]
+  },
+  {
+   "id": 1,
+   "name_en": "Rice",
+   "name_kn": "ಅನ್ನ",
+   "serving_en": "1 cup cooked",
+   "serving_kn": "1 ಕಪ್ ಅನ್ನ",
+   "kind": "staple",
+   "iron_mg": 0.4,
+   "ingredients": [
+    {
+     "food_id": 1,
+     "name_en": "Rice (raw, milled)",
+     "name_kn": "ಅಕ್ಕಿ",
+     "ifct_name": "Rice, raw, milled (Oryza sativa)",
+     "grams": 60.0,
+     "iron_mg_per_100g": 0.65,
+     "ifct_code": "A015",
+     "ifct_page": "113 (PDF 151)",
+     "note": null
+    }
+   ]
+  },
+  {
+   "id": 7,
+   "name_en": "Uppittu",
+   "name_kn": "ಉಪ್ಪಿಟ್ಟು",
+   "serving_en": "1 plate",
+   "serving_kn": "1 ಪ್ಲೇಟ್",
+   "kind": "staple",
+   "iron_mg": 1.6,
+   "ingredients": [
+    {
+     "food_id": 6,
+     "name_en": "Wheat semolina (rava)",
+     "name_kn": "ರವೆ",
+     "ifct_name": "Wheat, semolina (Triticum aestivum)",
+     "grams": 50.0,
+     "iron_mg_per_100g": 2.98,
+     "ifct_code": "A022",
+     "ifct_page": "115 (PDF 153)",
+     "note": null
+    },
+    {
+     "food_id": 24,
+     "name_en": "Onion",
+     "name_kn": "ಈರುಳ್ಳಿ",
+     "ifct_name": "Onion, big (Allium cepa)",
+     "grams": 20.0,
+     "iron_mg_per_100g": 0.43,
+     "ifct_code": "G017",
+     "ifct_page": "139 (PDF 177)",
+     "note": null
+    }
+   ]
+  },
+  {
+   "id": 10,
+   "name_en": "Dal",
+   "name_kn": "ಬೇಳೆ",
+   "serving_en": "1 bowl",
+   "serving_kn": "1 ಬಟ್ಟಲು",
+   "kind": "curry",
+   "iron_mg": 1.2,
+   "ingredients": [
+    {
+     "food_id": 10,
+     "name_en": "Toor dal (red gram)",
+     "name_kn": "ತೊಗರಿ ಬೇಳೆ",
+     "ifct_name": "Red gram, dal (Cajanus cajan)",
+     "grams": 30.0,
+     "iron_mg_per_100g": 3.9,
+     "ifct_code": "B021",
+     "ifct_page": "117 (PDF 155)",
+     "note": null
+    }
+   ]
+  },
+  {
+   "id": 14,
+   "name_en": "Huruli saaru",
+   "name_kn": "ಹುರುಳಿ ಸಾರು",
+   "serving_en": "1 bowl",
+   "serving_kn": "1 ಬಟ್ಟಲು",
+   "kind": "curry",
+   "iron_mg": 2.7,
+   "ingredients": [
+    {
+     "food_id": 13,
+     "name_en": "Horse gram (huruli)",
+     "name_kn": "ಹುರುಳಿ ಕಾಳು",
+     "ifct_name": "Horse gram, whole (Dolichos biflorus)",
+     "grams": 30.0,
+     "iron_mg_per_100g": 8.76,
+     "ifct_code": "B012",
+     "ifct_page": "115 (PDF 153)",
+     "note": null
+    },
+    {
+     "food_id": 23,
+     "name_en": "Tomato (ripe)",
+     "name_kn": "ಟೊಮೇಟೊ",
+     "ifct_name": "Tomato, ripe, local (Solanum lycopersicum)",
+     "grams": 20.0,
+     "iron_mg_per_100g": 0.3,
+     "ifct_code": "D076",
+     "ifct_page": "127 (PDF 165)",
+     "note": null
+    }
+   ]
+  },
+  {
+   "id": 9,
+   "name_en": "Rasam",
+   "name_kn": "ಸಾರು",
+   "serving_en": "1 bowl",
+   "serving_kn": "1 ಬಟ್ಟಲು",
+   "kind": "curry",
+   "iron_mg": 0.5,
+   "ingredients": [
+    {
+     "food_id": 23,
+     "name_en": "Tomato (ripe)",
+     "name_kn": "ಟೊಮೇಟೊ",
+     "ifct_name": "Tomato, ripe, local (Solanum lycopersicum)",
+     "grams": 40.0,
+     "iron_mg_per_100g": 0.3,
+     "ifct_code": "D076",
+     "ifct_page": "127 (PDF 165)",
+     "note": null
+    },
+    {
+     "food_id": 10,
+     "name_en": "Toor dal (red gram)",
+     "name_kn": "ತೊಗರಿ ಬೇಳೆ",
+     "ifct_name": "Red gram, dal (Cajanus cajan)",
+     "grams": 10.0,
+     "iron_mg_per_100g": 3.9,
+     "ifct_code": "B021",
+     "ifct_page": "117 (PDF 155)",
+     "note": null
+    }
+   ]
+  },
+  {
+   "id": 8,
+   "name_en": "Sambar",
+   "name_kn": "ಸಾಂಬಾರ್",
+   "serving_en": "1 bowl",
+   "serving_kn": "1 ಬಟ್ಟಲು",
+   "kind": "curry",
+   "iron_mg": 1.3,
+   "ingredients": [
+    {
+     "food_id": 23,
+     "name_en": "Tomato (ripe)",
+     "name_kn": "ಟೊಮೇಟೊ",
+     "ifct_name": "Tomato, ripe, local (Solanum lycopersicum)",
+     "grams": 30.0,
+     "iron_mg_per_100g": 0.3,
+     "ifct_code": "D076",
+     "ifct_page": "127 (PDF 165)",
+     "note": null
+    },
+    {
+     "food_id": 25,
+     "name_en": "Brinjal",
+     "name_kn": "ಬದನೆಕಾಯಿ",
+     "ifct_name": "Brinjal - all varieties (Solanum melongena)",
+     "grams": 30.0,
+     "iron_mg_per_100g": 0.37,
+     "ifct_code": "D031",
+     "ifct_page": "123 (PDF 161)",
+     "note": null
+    },
+    {
+     "food_id": 10,
+     "name_en": "Toor dal (red gram)",
+     "name_kn": "ತೊಗರಿ ಬೇಳೆ",
+     "ifct_name": "Red gram, dal (Cajanus cajan)",
+     "grams": 25.0,
+     "iron_mg_per_100g": 3.9,
+     "ifct_code": "B021",
+     "ifct_page": "117 (PDF 155)",
+     "note": null
+    },
+    {
+     "food_id": 24,
+     "name_en": "Onion",
+     "name_kn": "ಈರುಳ್ಳಿ",
+     "ifct_name": "Onion, big (Allium cepa)",
+     "grams": 20.0,
+     "iron_mg_per_100g": 0.43,
+     "ifct_code": "G017",
+     "ifct_page": "139 (PDF 177)",
+     "note": null
+    }
+   ]
+  },
+  {
+   "id": 17,
+   "name_en": "Boiled egg",
+   "name_kn": "ಬೇಯಿಸಿದ ಮೊಟ್ಟೆ",
+   "serving_en": "1 egg",
+   "serving_kn": "1 ಮೊಟ್ಟೆ",
+   "kind": "side",
+   "iron_mg": 0.9,
+   "ingredients": [
+    {
+     "food_id": 29,
+     "name_en": "Egg (hen, whole)",
+     "name_kn": "ಮೊಟ್ಟೆ",
+     "ifct_name": "Egg, poultry, whole, raw",
+     "grams": 50.0,
+     "iron_mg_per_100g": 1.82,
+     "ifct_code": "M001",
+     "ifct_page": "147 (PDF 185)",
+     "note": null
+    }
+   ]
+  },
+  {
+   "id": 11,
+   "name_en": "Cabbage palya",
+   "name_kn": "ಎಲೆಕೋಸು ಪಲ್ಯ",
+   "serving_en": "½ cup",
+   "serving_kn": "½ ಕಪ್",
+   "kind": "side",
+   "iron_mg": 0.3,
+   "ingredients": [
+    {
+     "food_id": 21,
+     "name_en": "Cabbage",
+     "name_kn": "ಎಲೆಕೋಸು",
+     "ifct_name": "Cabbage, green (Brassica oleracea var. capitata f. alba)",
+     "grams": 80.0,
+     "iron_mg_per_100g": 0.35,
+     "ifct_code": "C015",
+     "ifct_page": "119 (PDF 157)",
+     "note": null
+    }
+   ]
+  },
+  {
+   "id": 15,
+   "name_en": "Kadale usli",
+   "name_kn": "ಕಡಲೆ ಉಸ್ಲಿ",
+   "serving_en": "1 cup",
+   "serving_kn": "1 ಕಪ್",
+   "kind": "side",
+   "iron_mg": 2.7,
+   "ingredients": [
+    {
+     "food_id": 8,
+     "name_en": "Bengal gram, whole",
+     "name_kn": "ಕಡಲೆ ಕಾಳು",
+     "ifct_name": "Bengal gram, whole (Cicer arietinum)",
+     "grams": 40.0,
+     "iron_mg_per_100g": 6.78,
+     "ifct_code": "B002",
+     "ifct_page": "115 (PDF 153)",
+     "note": null
+    }
+   ]
+  },
+  {
+   "id": 12,
+   "name_en": "Potato palya",
+   "name_kn": "ಆಲೂಗಡ್ಡೆ ಪಲ್ಯ",
+   "serving_en": "½ cup",
+   "serving_kn": "½ ಕಪ್",
+   "kind": "side",
+   "iron_mg": 0.6,
+   "ingredients": [
+    {
+     "food_id": 22,
+     "name_en": "Potato",
+     "name_kn": "ಆಲೂಗಡ್ಡೆ",
+     "ifct_name": "Potato, brown skin, big (Solanum tuberosum)",
+     "grams": 100.0,
+     "iron_mg_per_100g": 0.57,
+     "ifct_code": "F006",
+     "ifct_page": "135 (PDF 173)",
+     "note": null
+    }
+   ]
+  },
+  {
+   "id": 13,
+   "name_en": "Soppu palya",
+   "name_kn": "ಸೊಪ್ಪಿನ ಪಲ್ಯ",
+   "serving_en": "1 cup",
+   "serving_kn": "1 ಕಪ್",
+   "kind": "side",
+   "iron_mg": 4.6,
+   "ingredients": [
+    {
+     "food_id": 17,
+     "name_en": "Amaranth leaves (dantu soppu)",
+     "name_kn": "ದಂಟಿನ ಸೊಪ್ಪು",
+     "ifct_name": "Amaranth leaves, green (Amaranthus gangeticus)",
+     "grams": 100.0,
+     "iron_mg_per_100g": 4.64,
+     "ifct_code": "C002",
+     "ifct_page": "117 (PDF 155)",
+     "note": null
+    }
+   ]
+  },
+  {
+   "id": 18,
+   "name_en": "Ellu unde",
+   "name_kn": "ಎಳ್ಳುಂಡೆ",
+   "serving_en": "1 ball",
+   "serving_kn": "1 ಉಂಡೆ",
+   "kind": "snack",
+   "iron_mg": 2.7,
+   "ingredients": [
+    {
+     "food_id": 27,
+     "name_en": "Sesame seeds, white (ellu)",
+     "name_kn": "ಬಿಳಿ ಎಳ್ಳು",
+     "ifct_name": "Gingelly seeds, white (Sesamum indicum)",
+     "grams": 15.0,
+     "iron_mg_per_100g": 15.04,
+     "ifct_code": "H011",
+     "ifct_page": "141 (PDF 179)",
+     "note": null
+    },
+    {
+     "food_id": 32,
+     "name_en": "Jaggery",
+     "name_kn": "ಬೆಲ್ಲ",
+     "ifct_name": "Jaggery, cane (Saccharum officinarum)",
+     "grams": 10.0,
+     "iron_mg_per_100g": 4.63,
+     "ifct_code": "I001",
+     "ifct_page": "143 (PDF 181)",
+     "note": null
+    }
+   ]
+  },
+  {
+   "id": 16,
+   "name_en": "Roasted chana",
+   "name_kn": "ಹುರಿಗಡಲೆ",
+   "serving_en": "1 handful",
+   "serving_kn": "1 ಹಿಡಿ",
+   "kind": "snack",
+   "iron_mg": 1.8,
+   "ingredients": [
+    {
+     "food_id": 9,
+     "name_en": "Bengal gram dal",
+     "name_kn": "ಕಡಲೆ ಬೇಳೆ",
+     "ifct_name": "Bengal gram, dal (Cicer arietinum)",
+     "grams": 30.0,
+     "iron_mg_per_100g": 6.08,
+     "ifct_code": "B001",
+     "ifct_page": "115 (PDF 153)",
+     "note": "IFCT 2017 lists no roasted Bengal gram, so the raw Bengal gram dal value (B001) is used."
+    }
+   ]
+  },
+  {
+   "id": 19,
+   "name_en": "Tea",
+   "name_kn": "ಟೀ",
+   "serving_en": "1 glass",
+   "serving_kn": "1 ಲೋಟ",
+   "kind": "drink",
+   "iron_mg": 0.1,
+   "ingredients": [
+    {
+     "food_id": 33,
+     "name_en": "Cow milk (whole)",
+     "name_kn": "ಹಸುವಿನ ಹಾಲು",
+     "ifct_name": "Milk, whole, Cow",
+     "grams": 50.0,
+     "iron_mg_per_100g": 0.15,
+     "ifct_code": "L002",
+     "ifct_page": "145 (PDF 183)",
+     "note": null
+    }
+   ]
+  }
+ ],
+ "iron": {
+  "1": 0.39,
+  "2": 3.696,
+  "3": 2.4599999999999995,
+  "4": 0.9605,
+  "5": 0.8529,
+  "6": 2.66,
+  "7": 1.576,
+  "8": 1.262,
+  "9": 0.51,
+  "10": 1.17,
+  "11": 0.27999999999999997,
+  "12": 0.57,
+  "13": 4.64,
+  "14": 2.6879999999999997,
+  "15": 2.712,
+  "16": 1.8239999999999998,
+  "17": 0.91,
+  "18": 2.719,
+  "19": 0.075
+ },
+ "swaps": [
+  {
+   "id": 1,
+   "kind": "replace",
+   "from_dish_id": 1,
+   "to_dish_id": 2,
+   "title_en": "Swap rice for ragi mudde",
+   "title_kn": "ಅನ್ನದ ಬದಲು ರಾಗಿ ಮುದ್ದೆ",
+   "cost_note_en": "Costs about the same",
+   "cost_note_kn": "ಖರ್ಚು ಸುಮಾರು ಅಷ್ಟೇ"
+  },
+  {
+   "id": 2,
+   "kind": "replace",
+   "from_dish_id": 11,
+   "to_dish_id": 13,
+   "title_en": "Swap cabbage palya for soppu palya",
+   "title_kn": "ಎಲೆಕೋಸು ಪಲ್ಯದ ಬದಲು ಸೊಪ್ಪಿನ ಪಲ್ಯ",
+   "cost_note_en": "Greens are among the cheapest vegetables",
+   "cost_note_kn": "ಸೊಪ್ಪು ಅಗ್ಗದ ತರಕಾರಿಗಳಲ್ಲಿ ಒಂದು"
+  },
+  {
+   "id": 3,
+   "kind": "replace",
+   "from_dish_id": 12,
+   "to_dish_id": 13,
+   "title_en": "Swap potato palya for soppu palya",
+   "title_kn": "ಆಲೂಗಡ್ಡೆ ಪಲ್ಯದ ಬದಲು ಸೊಪ್ಪಿನ ಪಲ್ಯ",
+   "cost_note_en": "Greens are among the cheapest vegetables",
+   "cost_note_kn": "ಸೊಪ್ಪು ಅಗ್ಗದ ತರಕಾರಿಗಳಲ್ಲಿ ಒಂದು"
+  },
+  {
+   "id": 4,
+   "kind": "replace",
+   "from_dish_id": 9,
+   "to_dish_id": 14,
+   "title_en": "Swap rasam for huruli saaru",
+   "title_kn": "ಸಾರಿನ ಬದಲು ಹುರುಳಿ ಸಾರು",
+   "cost_note_en": "Horse gram is a low-cost pulse",
+   "cost_note_kn": "ಹುರುಳಿ ಕಡಿಮೆ ಬೆಲೆಯ ಕಾಳು"
+  },
+  {
+   "id": 5,
+   "kind": "replace",
+   "from_dish_id": 4,
+   "to_dish_id": 2,
+   "title_en": "Try ragi mudde instead of idli",
+   "title_kn": "ಇಡ್ಲಿಯ ಬದಲು ರಾಗಿ ಮುದ್ದೆ",
+   "cost_note_en": "Costs about the same",
+   "cost_note_kn": "ಖರ್ಚು ಸುಮಾರು ಅಷ್ಟೇ"
+  },
+  {
+   "id": 6,
+   "kind": "add",
+   "from_dish_id": null,
+   "to_dish_id": 16,
+   "title_en": "Add a handful of roasted chana (hurigadale)",
+   "title_kn": "ಒಂದು ಹಿಡಿ ಹುರಿಗಡಲೆ ಸೇರಿಸಿ",
+   "cost_note_en": "A few rupees",
+   "cost_note_kn": "ಕೆಲವೇ ರೂಪಾಯಿ"
+  },
+  {
+   "id": 7,
+   "kind": "replace",
+   "from_dish_id": 10,
+   "to_dish_id": 14,
+   "title_en": "Swap plain dal for huruli saaru",
+   "title_kn": "ಬೇಳೆಯ ಬದಲು ಹುರುಳಿ ಸಾರು",
+   "cost_note_en": "Horse gram is a low-cost pulse",
+   "cost_note_kn": "ಹುರುಳಿ ಕಡಿಮೆ ಬೆಲೆಯ ಕಾಳು"
+  },
+  {
+   "id": 8,
+   "kind": "add",
+   "from_dish_id": null,
+   "to_dish_id": 17,
+   "title_en": "Add a boiled egg",
+   "title_kn": "ಒಂದು ಬೇಯಿಸಿದ ಮೊಟ್ಟೆ ಸೇರಿಸಿ",
+   "cost_note_en": "If you eat eggs",
+   "cost_note_kn": "ನೀವು ಮೊಟ್ಟೆ ತಿನ್ನುವವರಾದರೆ"
+  }
+ ],
+ "person": {
+  "id": 1,
+  "name": "Savitha",
+  "name_kn": "ಸವಿತಾ",
+  "age": 32,
+  "area": "Peenya, Bengaluru",
+  "area_kn": "ಪೀಣ್ಯ, ಬೆಂಗಳೂರು",
+  "occupation": "Tailor, garment unit",
+  "occupation_kn": "ಟೈಲರ್, ಗಾರ್ಮೆಂಟ್ ಕಾರ್ಖಾನೆ",
+  "synthetic": true
+ },
+ "meals": [
+  {
+   "id": 1,
+   "person_id": 1,
+   "created_at": "2026-12-01T13:00:00+05:30",
+   "meal_type": "lunch",
+   "photo_url": null,
+   "had_tea_coffee": true,
+   "ai_source": "manual",
+   "confirmed": true,
+   "unknown": [],
+   "items": [
+    {
+     "dish_id": 1,
+     "servings": 1.5,
+     "confidence": null
+    },
+    {
+     "dish_id": 8,
+     "servings": 1.0,
+     "confidence": null
+    },
+    {
+     "dish_id": 11,
+     "servings": 1.0,
+     "confidence": null
+    }
+   ]
+  },
+  {
+   "id": 2,
+   "person_id": 1,
+   "created_at": "2026-12-02T13:00:00+05:30",
+   "meal_type": "lunch",
+   "photo_url": null,
+   "had_tea_coffee": true,
+   "ai_source": "manual",
+   "confirmed": true,
+   "unknown": [],
+   "items": [
+    {
+     "dish_id": 1,
+     "servings": 1.5,
+     "confidence": null
+    },
+    {
+     "dish_id": 9,
+     "servings": 1.0,
+     "confidence": null
+    },
+    {
+     "dish_id": 12,
+     "servings": 1.0,
+     "confidence": null
+    }
+   ]
+  },
+  {
+   "id": 3,
+   "person_id": 1,
+   "created_at": "2026-12-03T13:00:00+05:30",
+   "meal_type": "lunch",
+   "photo_url": null,
+   "had_tea_coffee": false,
+   "ai_source": "manual",
+   "confirmed": true,
+   "unknown": [],
+   "items": [
+    {
+     "dish_id": 3,
+     "servings": 1.0,
+     "confidence": null
+    },
+    {
+     "dish_id": 10,
+     "servings": 1.0,
+     "confidence": null
+    }
+   ]
+  },
+  {
+   "id": 4,
+   "person_id": 1,
+   "created_at": "2026-12-04T13:00:00+05:30",
+   "meal_type": "lunch",
+   "photo_url": null,
+   "had_tea_coffee": true,
+   "ai_source": "manual",
+   "confirmed": true,
+   "unknown": [],
+   "items": [
+    {
+     "dish_id": 1,
+     "servings": 1.5,
+     "confidence": null
+    },
+    {
+     "dish_id": 8,
+     "servings": 1.0,
+     "confidence": null
+    }
+   ]
+  },
+  {
+   "id": 5,
+   "person_id": 1,
+   "created_at": "2026-12-05T13:00:00+05:30",
+   "meal_type": "lunch",
+   "photo_url": null,
+   "had_tea_coffee": true,
+   "ai_source": "manual",
+   "confirmed": true,
+   "unknown": [],
+   "items": [
+    {
+     "dish_id": 4,
+     "servings": 1.5,
+     "confidence": null
+    },
+    {
+     "dish_id": 8,
+     "servings": 1.0,
+     "confidence": null
+    }
+   ]
+  },
+  {
+   "id": 6,
+   "person_id": 1,
+   "created_at": "2026-12-06T13:00:00+05:30",
+   "meal_type": "lunch",
+   "photo_url": null,
+   "had_tea_coffee": false,
+   "ai_source": "manual",
+   "confirmed": true,
+   "unknown": [],
+   "items": [
+    {
+     "dish_id": 1,
+     "servings": 1.5,
+     "confidence": null
+    },
+    {
+     "dish_id": 8,
+     "servings": 1.0,
+     "confidence": null
+    },
+    {
+     "dish_id": 13,
+     "servings": 1.0,
+     "confidence": null
+    }
+   ]
+  }
+ ],
+ "photos": [
+  {
+   "key": "lunch_rice",
+   "meal_type": "lunch",
+   "title_en": "Lunch: rice meal",
+   "title_kn": "ಮಧ್ಯಾಹ್ನದ ಊಟ: ಅನ್ನ ಸಾಂಬಾರ್",
+   "author": "ManasaRao",
+   "licence": "CC BY-SA 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source_url": "https://commons.wikimedia.org/wiki/File:A_traditional_south_Indian_home_cooked_meal.jpg",
+   "credit": "Photo: ManasaRao, Wikimedia Commons, CC BY-SA 4.0 (resized)",
+   "url": "/api/demo-photos/lunch_rice.jpg"
+  },
+  {
+   "key": "breakfast_idli",
+   "meal_type": "breakfast",
+   "title_en": "Breakfast: idli and coffee",
+   "title_kn": "ತಿಂಡಿ: ಇಡ್ಲಿ ಮತ್ತು ಕಾಫಿ",
+   "author": "Contrapunctus-1",
+   "licence": "CC BY-SA 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source_url": "https://commons.wikimedia.org/wiki/File:Idli-sambar_and_coffee_at_Udupi_Upahar,_Wilson_Garden,_Bangalore_(2025-09-19).jpg",
+   "credit": "Photo: Contrapunctus-1, Wikimedia Commons, CC BY-SA 4.0 (resized)",
+   "url": "/api/demo-photos/breakfast_idli.jpg"
+  },
+  {
+   "key": "ragi_mudde",
+   "meal_type": "lunch",
+   "title_en": "Lunch: ragi mudde",
+   "title_kn": "ಮಧ್ಯಾಹ್ನದ ಊಟ: ರಾಗಿ ಮುದ್ದೆ",
+   "author": "Vsigamany",
+   "licence": "CC BY-SA 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source_url": "https://commons.wikimedia.org/wiki/File:RAGI_MUDDE.JPG",
+   "credit": "Photo: Vsigamany, Wikimedia Commons, CC BY-SA 4.0 (resized)",
+   "url": "/api/demo-photos/ragi_mudde.jpg"
+  }
+ ],
+ "answers": {
+  "lunch_rice": {
+   "is_food": true,
+   "items": [
+    {
+     "dish_id": 1,
+     "servings": 1.5,
+     "confidence": 0.9
+    },
+    {
+     "dish_id": 8,
+     "servings": 1,
+     "confidence": 0.85
+    },
+    {
+     "dish_id": 9,
+     "servings": 1,
+     "confidence": 0.8
+    },
+    {
+     "dish_id": 10,
+     "servings": 0.5,
+     "confidence": 0.6
+    }
+   ],
+   "unknown": [
+    "beans palya",
+    "papad",
+    "cucumber raita",
+    "chutney powder",
+    "green chutney"
+   ],
+   "drink": "none"
+  },
+  "breakfast_idli": {
+   "is_food": true,
+   "items": [
+    {
+     "dish_id": 4,
+     "servings": 1,
+     "confidence": 0.8
+    },
+    {
+     "dish_id": 8,
+     "servings": 1,
+     "confidence": 0.85
+    }
+   ],
+   "unknown": [
+    "coconut chutney"
+   ],
+   "drink": "coffee"
+  },
+  "ragi_mudde": {
+   "is_food": true,
+   "items": [
+    {
+     "dish_id": 2,
+     "servings": 3,
+     "confidence": 0.9
+    }
+   ],
+   "unknown": [
+    "chicken curry",
+    "curd"
+   ],
+   "drink": "none"
+  }
+ }
+}

@@ -1,14 +1,47 @@
 @import "tailwindcss";
+/* Tokens from references/design-md/oura/DESIGN.md, with the plan's accessibility overrides. See DESIGN.md. */
 @theme {
-  --color-primary: #5266eb; --color-ink: #28253b; --color-ink2: #554e7b; --color-slate: #70707d;
-  --color-canvas: #fbfcfd; --color-lavender: #edecfb; --color-night: #171721;
-  --font-sans: Inter, ui-sans-serif, system-ui, sans-serif;
+  --color-primary: #2a72de; --color-ink: #1c1b1a; --color-stone: #4a4741; --color-quiet: #6b665e;
+  --color-canvas: #f7f1e8; --color-paper: #fbf8f3; --color-hairline: #e1dcd3; --color-silver: #cccac7;
+  --color-clay: #6b443d; --color-espresso: #39221e; --color-gold: #af751b; --color-gold-pale: #f1e4c8;
+  --color-sage: #849671; --color-sage-pale: #e3e8d3;
+  --color-low: #B3261E; --color-low-pale: #f6e1dc; --color-fair: #bc924c; --color-good: #224228;
+  --font-sans: "Hanken Grotesk", "Noto Sans Kannada", "Kannada Sangam MN", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Fraunces", "Noto Sans Kannada", "Kannada Sangam MN", Georgia, serif;
 }
-body { background: var(--color-canvas); color: var(--color-ink); font-size: 16px; }
-.card { background: #fff; border-radius: 16px; border: 1px solid #ecebf3; box-shadow: 0 1px 2px rgb(40 37 59 / .04), 0 8px 24px rgb(40 37 59 / .06); }
-.btn { min-height: 48px; border-radius: 9999px; padding: 0 22px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; gap: 8px; transition: transform .1s, opacity .2s; }
-.btn:active { transform: scale(.97); } .btn:disabled { opacity: .5; }
-.btn-primary { background: var(--color-primary); color: #fff; } .btn-soft { background: var(--color-lavender); color: var(--color-ink); }
-.skel { background: linear-gradient(90deg,#eeedf5 25%,#f7f7fb 50%,#eeedf5 75%); background-size: 200% 100%; animation: sk 1.2s infinite; border-radius: 12px; }
+html { -webkit-text-size-adjust: 100%; }
+body { background: #e9e1d4; color: var(--color-ink); font-family: var(--font-sans); font-size: 18px; line-height: 1.5; }
+:lang(kn) { font-family: "Noto Sans Kannada", "Kannada Sangam MN", var(--font-sans); line-height: 1.6; }
+.font-display { font-variation-settings: "opsz" 144; letter-spacing: -0.01em; }
+.font-display:lang(kn), .font-display :lang(kn) { letter-spacing: 0; }
+.tnum { font-variant-numeric: tabular-nums; }
+
+/* Phone frame: full screen on phones, a centred device on laptops. transform makes position:fixed children (sheets) stay inside it. */
+.phone { position: relative; width: 100%; height: 100dvh; background: var(--color-canvas); overflow: hidden; transform: translateZ(0); }
+@media (min-width: 640px) {
+  .phone { width: 420px; height: min(900px, calc(100dvh - 40px)); border-radius: 44px; border: 10px solid #1c1b1a;
+    box-shadow: 0 40px 80px -30px rgb(57 34 30 / .45), 0 0 0 1px rgb(0 0 0 / .08); }
+}
+
+.card { background: #fff; border-radius: 24px; border: 1px solid var(--color-hairline); box-shadow: 0 1px 2px rgb(57 34 30 / .04), 0 10px 30px -12px rgb(57 34 30 / .12); }
+.eyebrow { font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--color-stone); }
+.btn { min-height: 56px; border-radius: 9999px; padding: 0 24px; font-weight: 600; font-size: 18px; display: inline-flex; align-items: center; justify-content: center; gap: 10px; transition: transform .12s, opacity .2s, background-color .2s; cursor: pointer; }
+.btn:active { transform: scale(.97); } .btn:disabled { opacity: .5; cursor: default; }
+.btn-primary { background: var(--color-primary); color: #fff; }
+.btn-stone { background: var(--color-stone); color: #fff; }
+.btn-outline { background: transparent; color: var(--color-stone); border: 1.5px solid var(--color-stone); }
+.btn-ghost { background: #fff; color: var(--color-ink); border: 1px solid var(--color-hairline); }
+:focus-visible { outline: 3px solid var(--color-primary); outline-offset: 2px; border-radius: 12px; }
+
+.skel { background: linear-gradient(90deg,#ece5d9 25%,#f5f0e8 50%,#ece5d9 75%); background-size: 200% 100%; animation: sk 1.2s infinite; border-radius: 16px; }
 @keyframes sk { to { background-position: -200% 0 } }
-.pop { animation: pop .45s cubic-bezier(.2,1.4,.4,1); } @keyframes pop { from { transform: scale(.85); opacity: 0 } }
+.pop { animation: pop .5s cubic-bezier(.2,1.5,.4,1); } @keyframes pop { from { transform: scale(.7); opacity: 0 } }
+.rise { animation: rise .45s cubic-bezier(.2,.8,.2,1) both; } @keyframes rise { from { transform: translateY(14px); opacity: 0 } }
+.sheet-in { animation: sheet .32s cubic-bezier(.2,.8,.2,1); } @keyframes sheet { from { transform: translateY(100%) } }
+.fade-in { animation: fade .25s ease-out; } @keyframes fade { from { opacity: 0 } }
+.scan { animation: scan 1.6s ease-in-out infinite alternate; } @keyframes scan { from { top: 4% } to { top: 92% } }
+.bar-fill { transition: width .9s cubic-bezier(.2,.8,.2,1), background-color .6s; }
+.no-scrollbar::-webkit-scrollbar { display: none; } .no-scrollbar { scrollbar-width: none; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}

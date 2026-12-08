@@ -1,100 +1,83 @@
 import { useEffect, useState } from 'react'
 import { api, USE_MOCK } from './api.js'
+import { LangProvider, useLang, T, S } from './i18n.jsx'
+import { usePath, go, Logo } from './ui.jsx'
+import Home from './Home.jsx'
+import Meal from './Meal.jsx'
+import Week from './Week.jsx'
 
-// Tiny router: every screen has its own URL, so a refresh during the demo keeps your place.
-function usePath() {
-  const [path, setPath] = useState(location.pathname)
-  useEffect(() => { const f = () => setPath(location.pathname); addEventListener('popstate', f); return () => removeEventListener('popstate', f) }, [])
-  return path
-}
-export function go(to) { history.pushState(null, '', to); dispatchEvent(new PopStateEvent('popstate')) }
-
-// Loading / error / data for any API call. Every screen gets all three states for free.
-function useApi(fn, deps) {
-  const [s, setS] = useState({ loading: true })
-  const load = () => { setS({ loading: true }); fn().then(data => setS({ data }), error => setS({ error })) }
-  useEffect(load, deps)
-  return { ...s, reload: load }
-}
-
-const Skeleton = () => <div className="space-y-3"><div className="skel h-20" /><div className="skel h-20" /></div>
-const ErrorBox = ({ error, retry }) => (
-  <div className="card p-5 text-center">
-    <p className="font-semibold">Something went wrong</p>
-    <p className="text-slate mt-1">{error.message}</p>
-    {retry && <button className="btn btn-soft mt-4" onClick={retry}>Try again</button>}
-  </div>
-)
-
-function Home() {
-  const { loading, error, data, reload } = useApi(api.items, [])
-  const [title, setTitle] = useState('')
-  const [busy, setBusy] = useState(false)
-  async function add(e) {
-    e.preventDefault(); if (!title.trim() || busy) return
-    setBusy(true)
-    try { await api.createItem({ title }); setTitle(''); reload() } catch (err) { alert(err.message) } finally { setBusy(false) }
-  }
+function LangToggle() {
+  const { lang, setLang } = useLang()
   return (
-    <>
-      <h1 className="text-3xl font-bold tracking-tight">Tagline that says what this does.</h1>
-      <p className="text-slate mt-2">One sentence on who it's for and why it matters.</p>
-      <form onSubmit={add} className="card p-4 mt-6 flex gap-3">
-        <input className="flex-1 px-4 rounded-full bg-lavender outline-none" placeholder="New item" value={title} onChange={e => setTitle(e.target.value)} />
-        <button className="btn btn-primary" disabled={busy || !title.trim()}>{busy ? 'Adding…' : 'Add'}</button>
-      </form>
-      <div className="mt-6">
-        {loading ? <Skeleton /> : error ? <ErrorBox error={error} retry={reload} /> : data.length === 0
-          ? <p className="text-slate text-center py-10">Nothing here yet. Add the first one above.</p>
-          : <ul className="space-y-3">{data.map(it => (
-              <li key={it.id}><button className="card p-4 w-full text-left hover:shadow-lg transition" onClick={() => go(`/items/${it.id}`)}>
-                <span className="font-semibold">{it.title}</span>
-                {it.label && <span className="ml-2 text-sm px-2 py-0.5 rounded-full bg-lavender">{it.label}</span>}
-              </button></li>))}</ul>}
-      </div>
-    </>
+    <div className="flex rounded-full border border-silver bg-white p-1 text-[15px] font-semibold" role="group" aria-label="Language">
+      {[['kn', 'ಕನ್ನಡ'], ['en', 'English']].map(([l, label]) => (
+        <button key={l} lang={l} aria-pressed={lang === l} onClick={() => setLang(l)}
+          className={`min-h-10 px-3 rounded-full transition-colors ${lang === l ? 'bg-stone text-white' : 'text-stone'}`}>{label}</button>
+      ))}
+    </div>
   )
 }
 
-function Detail({ id }) {
-  const { loading, error, data, reload } = useApi(() => api.item(id), [id])
-  const [ai, setAi] = useState(null)
+function Footer() {
   const [busy, setBusy] = useState(false)
-  async function runAi() {
+  async function reset() {
     setBusy(true)
-    try { setAi(await api.label(id)) } catch (err) { setAi({ reason: err.message, ai_source: 'unavailable' }) } finally { setBusy(false) }
+    try { await api.reset(); location.assign('/') } catch (e) { alert(e.message); setBusy(false) }
   }
-  if (loading) return <Skeleton />
-  if (error) return <ErrorBox error={error} retry={reload} />
   return (
-    <>
-      <button className="text-primary font-medium" onClick={() => go('/')}>← Back</button>
-      <h1 className="text-2xl font-bold mt-3">{data.title}</h1>
-      <p className="text-slate mt-2">{data.body}</p>
-      <button className="btn btn-primary mt-6 w-full" onClick={runAi} disabled={busy}>{busy ? 'Thinking…' : 'Run AI'}</button>
-      {ai && (
-        <div className={`card p-6 mt-4 pop ${ai.label ? '' : 'border-amber-300'}`}>
-          <p className="text-3xl font-bold">{ai.label ?? 'Not checked'}</p>
-          <p className="text-slate mt-1">{ai.reason}</p>
-          <p className="text-xs text-slate mt-3">source: {ai.ai_source}</p>
+    <footer className="mt-10 px-5 pt-6 pb-10 border-t border-hairline text-[15px] text-stone space-y-3">
+      <T {...S.footer} />
+      <p>Iron: IFCT 2017, NIN-ICMR · Target: ICMR-NIN 2020 RDA (29 mg/day, adult women) ÷ 3 meals</p>
+      <button className="underline underline-offset-4 min-h-11 disabled:opacity-50" onClick={reset} disabled={busy}>{busy ? 'Resetting…' : <T {...S.reset} one />}</button>
+    </footer>
+  )
+}
+
+function Shell() {
+  const path = usePath()
+  const [pathname] = path.split('?')
+  const meal = pathname.match(/^\/meal\/(\d+)$/)
+  useEffect(() => { document.getElementById('scroll')?.scrollTo(0, 0) }, [pathname])
+  const screen = meal ? <Meal key={meal[1]} id={meal[1]} search={location.search} /> : pathname === '/week' ? <Week search={location.search} /> : <Home />
+  return (
+    <div className="min-h-dvh sm:flex sm:items-center sm:justify-center sm:gap-16 sm:py-5">
+      {/* Laptop/projector only: what this is, beside the phone. */}
+      <aside className="hidden lg:block w-[340px]">
+        <Logo size={56} />
+        <p className="mt-5 font-display text-[44px] leading-[1.05] font-light">IronPlate</p>
+        <p className="mt-3 text-[20px] text-stone leading-snug">Snap an everyday meal. See its iron. Get cheap local swaps, and an honest nudge to get a free Hb test.</p>
+        <ol className="mt-6 space-y-2 text-[16px] text-stone">
+          <li>1 · AI names the dishes, from a fixed list</li>
+          <li>2 · Iron comes from IFCT 2017 (NIN-ICMR)</li>
+          <li>3 · Swaps and the Hb nudge are plain rules. No diagnosis.</li>
+        </ol>
+        <p className="mt-6 text-[14px] text-quiet">Kannada and English · synthetic persona · demo data</p>
+      </aside>
+      <div className="phone shrink-0">
+        <div id="scroll" className="absolute inset-0 overflow-y-auto overscroll-contain no-scrollbar">
+          <header className="sticky top-0 z-30 bg-canvas/90 backdrop-blur-md border-b border-hairline/70">
+            <div className="px-5 h-[68px] flex items-center justify-between gap-3">
+              <button className="flex items-center gap-2.5 min-h-12" onClick={() => go('/')} aria-label="IronPlate home">
+                <Logo size={34} />
+                <span className="font-display text-[24px] font-medium tracking-tight">IronPlate</span>
+              </button>
+              <LangToggle />
+            </div>
+          </header>
+          <div className="px-5 pt-3 flex flex-wrap gap-2">
+            <p className="text-[13px] leading-snug text-stone bg-white/70 border border-hairline rounded-2xl px-3 py-1.5">
+              <T {...S.honest} one />
+            </p>
+            {USE_MOCK && <p className="text-[13px] font-semibold text-espresso bg-gold-pale rounded-full px-3 py-1.5">Mock mode: no server, demo data</p>}
+          </div>
+          <main className="px-5 pt-5">{screen}</main>
+          <Footer />
         </div>
-      )}
-    </>
+      </div>
+    </div>
   )
 }
 
 export default function App() {
-  const path = usePath()
-  const m = path.match(/^\/items\/(\d+)/)
-  return (
-    <div className="min-h-screen">
-      <header className="bg-night text-white">
-        <div className="max-w-2xl mx-auto px-4 h-14 flex items-center justify-between">
-          <button className="font-bold" onClick={() => go('/')}>App name</button>
-          {USE_MOCK && <span className="text-xs px-2 py-1 rounded-full bg-white/15">mock data</span>}
-        </div>
-      </header>
-      <main className="max-w-2xl mx-auto px-4 py-8">{m ? <Detail id={m[1]} /> : <Home />}</main>
-    </div>
-  )
+  return <LangProvider><Shell /></LangProvider>
 }

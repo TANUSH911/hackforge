@@ -2,7 +2,8 @@ import { mock } from './mock.js'
 
 // Mock mode: build and demo the UI before the backend exists. Turn off with VITE_USE_MOCK=false.
 export const USE_MOCK = (import.meta.env.VITE_USE_MOCK ?? 'true') !== 'false'
-const BASE = (import.meta.env.VITE_API_URL || 'http://localhost:8000') + '/api'
+const ORIGIN = import.meta.env.VITE_API_URL || 'http://localhost:8011' // backend README port; 8000 is taken on the dev Mac
+const BASE = ORIGIN + '/api'
 
 async function req(path, opts = {}) {
   if (opts.json) opts = { ...opts, method: opts.method || 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(opts.json) }
@@ -15,10 +16,17 @@ async function req(path, opts = {}) {
   return r.json()
 }
 
+// photo_url and demo url are paths on the API host (contract). Mock mode serves the same paths from public/.
+export const photoUrl = path => !path ? null : /^(blob|data):/.test(path) ? path : (USE_MOCK ? '' : ORIGIN) + path
+
 // One function per endpoint in brief/contract.md.
 export const api = USE_MOCK ? mock : {
-  items: () => req('/items'),
-  item: id => req(`/items/${id}`),
-  createItem: data => req('/items', { json: data }),
-  label: id => req(`/items/${id}/label`, { method: 'POST' }),
+  dishes: () => req('/dishes'),
+  demoPhotos: () => req('/demo-photos'),
+  createMeal: formData => req('/meals', { method: 'POST', body: formData }),
+  meal: id => req(`/meals/${id}`),
+  updateMeal: (id, body) => req(`/meals/${id}`, { method: 'PUT', json: body }),
+  week: () => req('/persons/1/week'),
+  hbCheck: answers => req('/persons/1/hb-check', { json: answers }),
+  reset: () => req('/demo/reset', { method: 'POST' }),
 }
