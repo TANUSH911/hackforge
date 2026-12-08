@@ -1,7 +1,7 @@
 import { mock } from './mock.js'
 
-// Mock mode: build and demo the UI before the backend exists. Turn off with VITE_USE_MOCK=false.
-export const USE_MOCK = (import.meta.env.VITE_USE_MOCK ?? 'true') !== 'false'
+// Mock mode: build and demo the UI before the backend exists. Opt in with VITE_USE_MOCK=true, so a deploy never shows fake data by accident.
+export const USE_MOCK = import.meta.env.VITE_USE_MOCK === 'true'
 const ORIGIN = import.meta.env.VITE_API_URL || 'http://localhost:8011' // backend README port; 8000 is taken on the dev Mac
 const BASE = ORIGIN + '/api'
 

@@ -186,7 +186,7 @@ const IronCard = ({ m, chosen }) => {
   return (
     <section id="iron-card" className={`card p-6 transition-colors duration-700 ${level === 'good' ? '!bg-sage-pale/60 !border-good/30' : ''}`}>
       <h2 className="eyebrow"><T {...(chosen.length ? S.withSwaps : S.ironIn)} one /></h2>
-      <div className="mt-2 flex items-end justify-between gap-3">
+      <div className="mt-2 flex flex-wrap items-end justify-between gap-x-3">
         <p className={`font-display font-light leading-none tnum ${LEVEL[level].fg} transition-colors duration-700`} aria-hidden="true">
           <span className="text-[30px] align-top mr-0.5">≈</span><span className="text-[76px]">{shown.toFixed(1)}</span><span className="text-[26px] ml-1 text-stone">mg</span>
         </p>
@@ -245,8 +245,9 @@ const TeaQuestion = ({ saving, onAnswer }) => (
   </section>
 )
 
+// e.detail >= 2 is the 2nd click of a double-click: a double-click on tea "Yes" lands here once that card is gone.
 const SwapCard = ({ s, on, rank, onClick }) => (
-  <button aria-pressed={on} onClick={onClick} style={{ animationDelay: `${rank * 80}ms` }}
+  <button aria-pressed={on} onClick={e => e.detail < 2 && onClick()} style={{ animationDelay: `${rank * 80}ms` }}
     className={`rise card w-full p-4 flex items-center gap-4 text-left !border-2 transition-all duration-300 ${on ? '!border-good !bg-sage-pale/70 shadow-none' : '!border-transparent hover:!border-hairline'}`}>
     <span className={`size-12 shrink-0 rounded-full grid place-items-center transition-colors duration-300 ${on ? 'bg-good text-white' : 'bg-canvas text-stone'}`}>
       {on ? <Icon.check /> : s.kind === 'replace' ? <Icon.swap /> : <Icon.plus />}

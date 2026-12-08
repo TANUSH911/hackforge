@@ -24,7 +24,7 @@ Open http://localhost:5173. Check the backend: http://localhost:8000/health
 | Safe DB path | `backend/db/seed.py` | Fixes the `main:app` database bug |
 | Reseed on start | `main.py`, `RESEED=1` | Fresh demo data every deploy (Render's disk is wiped) |
 | `/health` | `main.py` | 5-second check before you present |
-| Mock mode | `frontend/src/mock.js` | Build the UI before the backend exists |
+| Mock mode | `frontend/src/mock.js` | Build the UI before the backend exists (opt in: `VITE_USE_MOCK=true`) |
 | Loading / empty / error states | `useApi` in `App.jsx` | Looks finished; no blank screens |
 | A URL per screen | `usePath` / `go` in `App.jsx` | Refresh mid-demo keeps your place |
 | Design tokens | `frontend/src/index.css` | Change colours/fonts in one place |
