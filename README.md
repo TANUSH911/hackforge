@@ -22,6 +22,7 @@ Built by Tanush (BTech CS, BMS College of Engineering, Bengaluru).
 | Project | What it is | Folder |
 |---|---|---|
 | **TraceBackAI** | Campus lost and found: found items stay hidden, and you get one back only by proving it's yours | [`hackathons/traceback-ai`](hackathons/traceback-ai) |
+| **IronPlate** | Photo of an everyday Indian meal → its iron, cheap local swaps, and a nudge to get a free Hb test (full `/hackathon` mock run, judge score 6.75/10) | [`hackathons/mock-02-health`](hackathons/mock-02-health) |
 | **ProofClose** | Civic complaints close only when an "after" photo proves the fix (practice run) | [`hackathons/practice-01-civic-v2`](hackathons/practice-01-civic-v2) |
 
 ## Repository map
@@ -40,4 +41,5 @@ Built by Tanush (BTech CS, BMS College of Engineering, Bengaluru).
 
 - [x] Week 1 — eight agents, orchestrator, `/hackathon` command, first practice run
 - [x] Week 2 — full-stack template, judging and pitch playbooks, past-winners knowledge base
-- [ ] Week 3 — mock hackathons, fixes, polish (TraceBackAI built)
+- [x] Week 3 — full `/hackathon` mock run (IronPlate, every agent end to end), fixes from it folded back into the agents and template, TraceBackAI built
+- [ ] Next — first real hackathon in compete mode
